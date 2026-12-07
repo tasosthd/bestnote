@@ -146,3 +146,17 @@ input[type=color]{width:2.4rem;height:1.9rem;border:1px solid var(--border);padd
   .search,.ed-body,.ed-title,.sel{font-size:max(16px,1rem)}
   #toast{bottom:5rem}
 }
+
+/* auth: simple centered card */
+.auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:1rem;background:var(--bg)}
+.auth-card{width:100%;max-width:22rem;display:flex;flex-direction:column;gap:.9rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow)}
+.auth-card .seg{display:flex}
+.auth-card .seg button{flex:1}
+.auth-card label{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;font-weight:600;color:var(--muted)}
+.auth-card input{padding:.65rem .8rem;border-radius:calc(var(--radius)*.7);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:max(16px,1rem);font-weight:400;outline:none;transition:box-shadow .15s,border-color .15s}
+.auth-card input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.auth-card .btn{padding:.7rem}
+.auth-card .btn:disabled{opacity:.6;cursor:wait}
+.err{min-height:1.2em;color:#ef4444;font-size:.85rem;margin:-.2rem 0}
+.link{color:var(--muted);font-size:.85rem;text-align:center;padding:.2rem;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--text)}

@@ -1,7 +1,7 @@
 {
-  "name": "notes-app",
-  "version": "1.0.0",
-  "description": "Fast, private notes app with Settings and Appearance. Vanilla JS, zero dependencies.",
+  "name": "bestnote",
+  "version": "2.1.0",
+  "description": "Notes app with accounts, sync, Settings and Appearance. Node.js, zero dependencies.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

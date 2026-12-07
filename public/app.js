@@ -46,6 +46,14 @@ const T = {
     'a.density': 'Density', 'density.comfortable': 'Comfortable', 'density.compact': 'Compact',
     'a.layout': 'Notes layout', 'layout.list': 'List', 'layout.grid': 'Grid',
     'a.anim': 'Animations', 'a.anim.d': 'Smooth transitions', 'a.reset': 'Reset appearance', 'reset.done': 'Appearance reset',
+    'auth.login': 'Log in', 'auth.signup': 'Sign up', 'auth.name': 'Name', 'auth.email': 'Email', 'auth.password': 'Password (min 8 characters)',
+    'auth.submitLogin': 'Log in', 'auth.submitSignup': 'Create account', 'auth.guest': 'Continue without account',
+    'err.invalid_email': 'Enter a valid email.', 'err.weak_password': 'Password must be 8–200 characters.', 'err.email_taken': 'That email is already registered.',
+    'err.bad_credentials': 'Wrong email or password.', 'err.rate_limited': 'Too many attempts. Try again later.', 'err.network': 'No connection. Try again.', 'err.generic': 'Something went wrong. Try again.',
+    's.account': 'Account', 'acct.signedInAs': 'Signed in as {email}', 'acct.guestD': 'You are using Notes as a guest. Sign in to sync across all your devices.',
+    'acct.signin': 'Sign in / Sign up', 'acct.logout': 'Log out', 'acct.delete': 'Delete account',
+    'acct.delete.confirm': 'Permanently delete your account and ALL your notes?', 'acct.delete.pw': 'Enter your password to confirm:',
+    offline: 'Offline. Will sync when you are back.', welcomeBack: 'Welcome, {name}',
     'welcome.title': 'Welcome to Notes',
     'welcome.body': 'Fast. Private. Yours.\n\n• Pin, color-label and search notes\n• Settings → language, autosave, backups\n• Appearance → theme, accent, fonts, layout\n\nDelete this note and start writing.'
   },
@@ -78,6 +86,14 @@ const T = {
     'a.density': 'Πυκνότητα', 'density.comfortable': 'Άνετη', 'density.compact': 'Συμπαγής',
     'a.layout': 'Διάταξη σημειώσεων', 'layout.list': 'Λίστα', 'layout.grid': 'Πλέγμα',
     'a.anim': 'Κινούμενα εφέ', 'a.anim.d': 'Ομαλές μεταβάσεις', 'a.reset': 'Επαναφορά εμφάνισης', 'reset.done': 'Η εμφάνιση επαναφέρθηκε',
+    'auth.login': 'Σύνδεση', 'auth.signup': 'Εγγραφή', 'auth.name': 'Όνομα', 'auth.email': 'Email', 'auth.password': 'Κωδικός (τουλάχιστον 8 χαρακτήρες)',
+    'auth.submitLogin': 'Σύνδεση', 'auth.submitSignup': 'Δημιουργία λογαριασμού', 'auth.guest': 'Συνέχεια χωρίς λογαριασμό',
+    'err.invalid_email': 'Βάλε έγκυρο email.', 'err.weak_password': 'Ο κωδικός πρέπει να έχει 8–200 χαρακτήρες.', 'err.email_taken': 'Αυτό το email είναι ήδη εγγεγραμμένο.',
+    'err.bad_credentials': 'Λάθος email ή κωδικός.', 'err.rate_limited': 'Πολλές προσπάθειες. Δοκίμασε αργότερα.', 'err.network': 'Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.', 'err.generic': 'Κάτι πήγε στραβά. Δοκίμασε ξανά.',
+    's.account': 'Λογαριασμός', 'acct.signedInAs': 'Συνδεδεμένος ως {email}', 'acct.guestD': 'Χρησιμοποιείς τις Σημειώσεις ως επισκέπτης. Συνδέσου για συγχρονισμό σε όλες τις συσκευές σου.',
+    'acct.signin': 'Σύνδεση / Εγγραφή', 'acct.logout': 'Αποσύνδεση', 'acct.delete': 'Διαγραφή λογαριασμού',
+    'acct.delete.confirm': 'Οριστική διαγραφή του λογαριασμού και ΟΛΩΝ των σημειώσεων;', 'acct.delete.pw': 'Γράψε τον κωδικό σου για επιβεβαίωση:',
+    offline: 'Εκτός σύνδεσης. Θα συγχρονιστεί όταν επανέλθεις.', welcomeBack: 'Καλώς ήρθες, {name}',
     'welcome.title': 'Καλώς ήρθες στις Σημειώσεις',
     'welcome.body': 'Γρήγορες. Ιδιωτικές. Δικές σου.\n\n• Καρφίτσωσε, χρωμάτισε και ψάξε σημειώσεις\n• Ρυθμίσεις → γλώσσα, αυτόματη αποθήκευση, backup\n• Εμφάνιση → θέμα, χρώμα, γραμματοσειρά, διάταξη\n\nΣβήσε αυτή τη σημείωση και ξεκίνα να γράφεις.'
   }
@@ -93,10 +109,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 let S = { ...DEF, ...read(SK, {}) };
 let notes = read(NK, null);
-let cur = null, q = '', saveT = null, dirty = false, toastT = null;
+let cur = null, q = '', saveT = null, dirty = false, toastT = null, user = null, setT = null, syncing = false;
+const LS_DEL = 'notes.deleted.v1', LS_GUEST = 'notes.guest';
 
 if (!Array.isArray(notes)) {
-  notes = [{ id: uid(), title: t('welcome.title'), body: t('welcome.body'), color: 0, pinned: true, created: Date.now(), updated: Date.now() }];
+  notes = [{ id: 'welcome', title: t('welcome.title'), body: t('welcome.body'), color: 0, pinned: true, created: Date.now(), updated: Date.now() }];
   write(NK, notes);
 }
 
@@ -138,8 +155,9 @@ function sync() {
 }
 
 function set(k, v) {
-  S[k] = v; write(SK, S); apply(); sync();
+  S[k] = v; write(SK, S); apply(); sync(); pushSettings();
   if (['sort', 'layout', 'lang'].includes(k)) { renderList(); paintEditor(); setStatus(!dirty); }
+  if (k === 'lang') { paintAccount(); setAuthMode(authMode); }
   if (k === 'autosave' && v && dirty) commit();
   if (k === 'wordCount') paintFoot();
 }
@@ -220,11 +238,11 @@ function edit() {
   dirty = true; setStatus(false); paintFoot();
   clearTimeout(saveT); if (S.autosave) saveT = setTimeout(commit, 350);
 }
-function commit() { clearTimeout(saveT); persist(); dirty = false; setStatus(true); renderList(); }
+function commit() { clearTimeout(saveT); persist(); dirty = false; setStatus(true); renderList(); push(get()); }
 function remove() {
   const n = get(); if (!n) return;
   if (S.confirmDelete && !confirm(t('confirmDelete'))) return;
-  notes = notes.filter(x => x !== n); dirty = false; persist(); closeEditor(); toast(t('deleted'));
+  notes = notes.filter(x => x !== n); dirty = false; persist(); closeEditor(); delRemote([n.id]); toast(t('deleted'));
 }
 
 /* ---------- views ---------- */
@@ -270,11 +288,114 @@ function importData(file) {
         Object.keys(DEF).forEach(k => { if (k in d.settings && typeof d.settings[k] === typeof DEF[k]) S[k] = d.settings[k]; });
         write(SK, S); apply(); sync();
       }
-      persist(); renderList(); if (cur) { const n = get(); n ? open(cur) : closeEditor(); }
+      persist(); renderList(); if (cur) { const n = get(); n ? open(cur) : closeEditor(); } pushSettings(); syncNow();
       toast(t('imported').replace('{n}', c));
     } catch { toast(t('importFail')); }
   };
   rd.readAsText(file);
+}
+
+/* ---------- account & sync ---------- */
+const pendingDel = new Set(read(LS_DEL, []));
+const savePending = () => write(LS_DEL, [...pendingDel]);
+
+async function api(method, url, body) {
+  let res;
+  try {
+    res = await fetch(url, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  } catch { throw Object.assign(new Error('network'), { code: 'network' }); }
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok) throw Object.assign(new Error('api'), { code: (data && data.error) || 'generic', status: res.status });
+  return data;
+}
+const errMsg = e => { const k = 'err.' + e.code; return t(k) !== k ? t(k) : t('err.generic'); };
+const wire = n => ({ id: n.id, title: n.title, body: n.body, color: n.color || 0, pinned: !!n.pinned, created: n.created, updated: n.updated });
+const lostSession = () => { user = null; paintAccount(); showAuth('login'); };
+
+function paintAccount() {
+  $('#acctSignedIn').hidden = !user; $('#acctGuest').hidden = !!user;
+  if (user) $('#acctWho').textContent = t('acct.signedInAs').replace('{email}', user.email);
+}
+
+async function syncNow() {
+  if (!user || syncing) return;
+  syncing = true; let again = false;
+  try {
+    const sent = [...pendingDel];
+    const r = await api('POST', '/api/sync', { notes: notes.map(wire), deleted: sent });
+    sent.forEach(id => pendingDel.delete(id)); savePending(); again = pendingDel.size > 0;
+    const before = cur && get() ? get().updated : 0;
+    const local = new Map(notes.map(n => [n.id, n]));
+    notes = r.notes.filter(n => !pendingDel.has(n.id)).map(n => { const l = local.get(n.id); return l && l.updated > n.updated ? l : n; });
+    persist();
+    if (cur) { const n = get(); if (!n) closeEditor(); else if (!dirty && n.updated !== before) open(cur); }
+    renderList();
+  } catch (e) {
+    if (e.status === 401) lostSession(); else if (e.code === 'network') toast(t('offline'));
+  } finally { syncing = false; }
+  if (again) syncNow();
+}
+function push(n) {
+  if (!user || !n) return;
+  api('PUT', '/api/notes/' + encodeURIComponent(n.id), wire(n)).catch(e => {
+    if (e.status === 401) lostSession(); else if (e.code === 'network') toast(t('offline'));
+  });
+}
+function delRemote(ids) { if (!user) return; ids.forEach(i => pendingDel.add(i)); savePending(); syncNow(); }
+function pushSettings() {
+  if (!user) return;
+  clearTimeout(setT); setT = setTimeout(() => api('PUT', '/api/settings', S).catch(() => {}), 500);
+}
+
+let authMode = 'login';
+function setAuthMode(m) {
+  authMode = m;
+  $$('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#aNameWrap').hidden = m !== 'signup';
+  $('#aSubmit').textContent = t(m === 'signup' ? 'auth.submitSignup' : 'auth.submitLogin');
+  $('#aPw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+  $('#aErr').textContent = '';
+}
+function showAuth(mode) { setAuthMode(mode || authMode); $('#auth').hidden = false; $('#aEmail').focus(); }
+function hideAuth() { $('#auth').hidden = true; }
+
+async function onLogin(u, quiet) {
+  user = u; try { localStorage.removeItem(LS_GUEST); } catch {}
+  notes = notes.filter(n => !(n.id === 'welcome' && n.created === n.updated)); persist(); // drop untouched guest welcome note
+  $('#aPw').value = ''; hideAuth();
+  if (u.settings && Object.keys(u.settings).length) {
+    Object.keys(DEF).forEach(k => { if (k in u.settings && typeof u.settings[k] === typeof DEF[k]) S[k] = u.settings[k]; });
+    write(SK, S); apply(); sync();
+  } else pushSettings();
+  paintAccount(); setAuthMode(authMode); renderList(); paintEditor();
+  await syncNow();
+  if (!quiet) toast(t('welcomeBack').replace('{name}', u.name));
+}
+async function submitAuth(e) {
+  e.preventDefault();
+  const btn = $('#aSubmit'); btn.disabled = true; $('#aErr').textContent = '';
+  try {
+    const body = { email: $('#aEmail').value.trim(), password: $('#aPw').value };
+    if (authMode === 'signup') body.name = $('#aName').value.trim();
+    const r = await api('POST', authMode === 'signup' ? '/api/signup' : '/api/login', body);
+    await onLogin(r.user);
+  } catch (err) { $('#aErr').textContent = errMsg(err); }
+  finally { btn.disabled = false; }
+}
+function wipeLocal() { try { [NK, LS_DEL, LS_GUEST].forEach(k => localStorage.removeItem(k)); } catch {} }
+async function logout() {
+  try { await api('POST', '/api/logout'); } catch {}
+  wipeLocal(); location.reload();
+}
+async function deleteAccount() {
+  if (!confirm(t('acct.delete.confirm'))) return;
+  const pw = prompt(t('acct.delete.pw')); if (pw == null) return;
+  try { await api('DELETE', '/api/account', { password: pw }); } catch (e) { toast(errMsg(e)); return; }
+  wipeLocal(); location.reload();
+}
+async function boot() {
+  try { const r = await api('GET', '/api/me'); await onLogin(r.user, true); }
+  catch (e) { if (e.status === 401 && !localStorage.getItem(LS_GUEST)) showAuth('login'); }
 }
 
 /* ---------- events ---------- */
@@ -300,10 +421,10 @@ function init() {
   $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importData(f); e.target.value = ''; });
   $('#clearBtn').addEventListener('click', () => {
     if (!confirm(t('clear.confirm'))) return;
-    notes = []; dirty = false; persist(); closeEditor(); toast(t('cleared'));
+    const ids = notes.map(n => n.id); notes = []; dirty = false; persist(); closeEditor(); delRemote(ids); toast(t('cleared'));
   });
   $('#resetBtn').addEventListener('click', () => {
-    APPEARANCE.forEach(k => S[k] = DEF[k]); write(SK, S); apply(); sync(); toast(t('reset.done'));
+    APPEARANCE.forEach(k => S[k] = DEF[k]); write(SK, S); apply(); sync(); pushSettings(); toast(t('reset.done'));
   });
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme === 'system') apply(); });
@@ -316,9 +437,20 @@ function init() {
     else if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); create(); }
   });
 
+  $('#authForm').addEventListener('submit', submitAuth);
+  $('#authTabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setAuthMode(b.dataset.m); });
+  $('#aGuest').addEventListener('click', () => { try { localStorage.setItem(LS_GUEST, '1'); } catch {} hideAuth(); });
+  $('#acctSignin').addEventListener('click', () => showAuth('signup'));
+  $('#acctLogout').addEventListener('click', logout);
+  $('#acctDelete').addEventListener('click', deleteAccount);
+  window.addEventListener('online', syncNow);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+  setAuthMode('login'); paintAccount();
+
   view(location.hash.slice(1));
   const first = sorted()[0];
   if (first && innerWidth > 820) open(first.id);
+  boot();
 }
 init();
 })();
