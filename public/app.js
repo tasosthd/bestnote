@@ -3,7 +3,7 @@
 
 const NK = 'notes.v1', SK = 'notes.settings.v1';
 const DEF = {
-  theme: 'system', accent: '#6366f1', font: 'system', fontSize: 16, lineHeight: 1.6,
+  theme: 'system', accent: '#f5b301', font: 'system', fontSize: 16, lineHeight: 1.6,
   radius: 14, density: 'comfortable', layout: 'list', animations: true,
   lang: 'en', autosave: true, confirmDelete: true, sort: 'updated', wordCount: true, spellcheck: true
 };
@@ -14,7 +14,8 @@ const FONTS = {
   mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',
   rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif'
 };
-const ACCENTS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#111827'];
+const ACCENTS = ['#f5b301', '#f97316', '#ef4444', '#ec4899', '#8b5cf6', '#10b981', '#0ea5e9', '#3a3a3c'];
+const OLD_ACCENTS = ['#6366f1', '#111827'];   // retired defaults (indigo / navy)
 
 const T = {
   en: {
@@ -58,7 +59,7 @@ const T = {
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
     'fmt.title': 'Title', 'fmt.heading': 'Heading', 'fmt.sub': 'Subheading', 'fmt.body': 'Body', 'fmt.mono': 'Monospaced',
     'welcome.title': 'Welcome to Notes',
-    'welcome.body': 'Fast. Private. Yours.\n\n• Pin, color-label and search notes\n• Settings → language, autosave, backups\n• Appearance → theme, accent, fonts, layout\n\nDelete this note and start writing.'
+    'welcome.body': 'Fast. Private. Yours.\n\n• Format text, make checklists, pin and search notes\n• Settings → language, autosave, backups\n• Appearance → theme, accent, fonts, layout\n\nDelete this note and start writing.'
   },
   el: {
     'nav.notes': 'Σημειώσεις', 'nav.settings': 'Ρυθμίσεις', 'nav.appearance': 'Εμφάνιση',
@@ -101,7 +102,7 @@ const T = {
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
     'fmt.title': 'Τίτλος', 'fmt.heading': 'Επικεφαλίδα', 'fmt.sub': 'Υποεπικεφαλίδα', 'fmt.body': 'Κείμενο', 'fmt.mono': 'Μονόσπαστη',
     'welcome.title': 'Καλώς ήρθες στις Σημειώσεις',
-    'welcome.body': 'Γρήγορες. Ιδιωτικές. Δικές σου.\n\n• Καρφίτσωσε, χρωμάτισε και ψάξε σημειώσεις\n• Ρυθμίσεις → γλώσσα, αυτόματη αποθήκευση, backup\n• Εμφάνιση → θέμα, χρώμα, γραμματοσειρά, διάταξη\n\nΣβήσε αυτή τη σημείωση και ξεκίνα να γράφεις.'
+    'welcome.body': 'Γρήγορες. Ιδιωτικές. Δικές σου.\n\n• Μορφοποίησε κείμενο, φτιάξε checklists, καρφίτσωσε και ψάξε σημειώσεις\n• Ρυθμίσεις → γλώσσα, αυτόματη αποθήκευση, backup\n• Εμφάνιση → θέμα, χρώμα, γραμματοσειρά, διάταξη\n\nΣβήσε αυτή τη σημείωση και ξεκίνα να γράφεις.'
   }
 };
 
@@ -114,6 +115,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let S = { ...DEF, ...read(SK, {}) };
+if (OLD_ACCENTS.includes(S.accent)) { S.accent = DEF.accent; write(SK, S); }
 let notes = read(NK, null);
 let cur = null, q = '', saveT = null, dirty = false, toastT = null, user = null, setT = null, syncing = false;
 const LS_DEL = 'notes.deleted.v1', LS_GUEST = 'notes.guest';
@@ -141,7 +143,7 @@ function apply() {
   st.setProperty('--accent', S.accent); st.setProperty('--on-accent', contrast(S.accent));
   st.setProperty('--font', FONTS[S.font] || FONTS.system);
   st.setProperty('--fs', S.fontSize + 'px'); st.setProperty('--lh', S.lineHeight); st.setProperty('--radius', S.radius + 'px');
-  const mc = $('meta[name=theme-color]'); if (mc) mc.content = dark ? '#0b0d10' : '#ffffff';
+  const mc = $('meta[name=theme-color]'); if (mc) mc.content = dark ? '#0a0a0a' : '#ffffff';
   ed.spellcheck = !!S.spellcheck; ed.dataset.ph = t('bodyPh');
   $('#saveBtn').hidden = !!S.autosave;
   $$('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
@@ -492,6 +494,7 @@ async function onLogin(u, quiet) {
   $('#aPw').value = ''; hideAuth();
   if (u.settings && Object.keys(u.settings).length) {
     Object.keys(DEF).forEach(k => { if (k in u.settings && typeof u.settings[k] === typeof DEF[k]) S[k] = u.settings[k]; });
+    if (OLD_ACCENTS.includes(S.accent)) { S.accent = DEF.accent; pushSettings(); }
     write(SK, S); apply(); sync();
   } else pushSettings();
   paintAccount(); setAuthMode(authMode); renderList(); paintEditor();
