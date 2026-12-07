@@ -499,29 +499,30 @@ function setSide(open) {
   $('#app').dataset.side = open ? 'open' : 'closed';
   if (innerWidth > 820) { try { localStorage.setItem('notes.side', open ? '1' : '0'); } catch {} }
 }
-function setSideW(px, save) {
-  const w = Math.max(200, Math.min(480, Math.round(px)));
-  $('#app').style.setProperty('--sidew', w + 'px');
-  if (save) { try { localStorage.setItem('notes.sidew', String(w)); } catch {} }
-  return w;
+function makeResizer(grip, host, cssVar, min, max, key, sizer) {   // drag / double-click reset / arrow keys
+  const set = (px, save) => {
+    const w = Math.max(min, Math.min(max, Math.round(px)));
+    host.style.setProperty(cssVar, w + 'px'); if (save) { try { localStorage.setItem(key, String(w)); } catch {} } return w;
+  };
+  let w = 0; try { w = +localStorage.getItem(key) || 0; } catch {}
+  if (w) set(w, false);
+  grip.addEventListener('pointerdown', e => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); document.body.classList.add('resizing');
+    const left = host.getBoundingClientRect().left;
+    const move = ev => set(ev.clientX - left, false);
+    const up = ev => { grip.classList.remove('drag'); document.body.classList.remove('resizing'); set(ev.clientX - left, true);
+      grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+  grip.addEventListener('dblclick', () => { host.style.removeProperty(cssVar); try { localStorage.removeItem(key); } catch {} });
+  grip.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    set(sizer().getBoundingClientRect().width + (e.key === 'ArrowRight' ? 16 : -16), true);
+  });
 }
 function initSideResize() {
-  let w = 0; try { w = +localStorage.getItem('notes.sidew') || 0; } catch {}
-  if (w) setSideW(w);
-  const g = $('#sideGrip'), app = $('#app');
-  g.addEventListener('pointerdown', e => {
-    e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('resizing');
-    const left = app.getBoundingClientRect().left;
-    const move = ev => setSideW(ev.clientX - left, false);
-    const up = ev => { g.classList.remove('drag'); document.body.classList.remove('resizing'); setSideW(ev.clientX - left, true);
-      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
-    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-  });
-  g.addEventListener('dblclick', () => { $('#app').style.removeProperty('--sidew'); try { localStorage.removeItem('notes.sidew'); } catch {} });
-  g.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
-    setSideW($('#side').getBoundingClientRect().width + (e.key === 'ArrowRight' ? 16 : -16), true);
-  });
+  makeResizer($('#sideGrip'), $('#app'), '--sidew', 200, 480, 'notes.sidew', () => $('#side'));
+  makeResizer($('#listGrip'), $('#view-notes'), '--listw', 280, 720, 'notes.listw', () => $('.list-pane'));
 }
 function initSide() { initSideResize(); let st = null; try { st = localStorage.getItem('notes.side'); } catch {} setSide(innerWidth > 820 ? st !== '0' : false); }
 function purgeOld() {   // Recently Deleted keeps notes for 30 days
