@@ -59,7 +59,7 @@ const T = {
     'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
     'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
     'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
-    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
     emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
@@ -108,7 +108,7 @@ const T = {
     'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
     'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
     'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
-    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
     emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
@@ -214,6 +214,14 @@ function cleanHtml(html) {
       } else if (n.nodeType === 1) {
         const tag = n.tagName;
         if (DROP.has(tag.toUpperCase())) continue;
+        const fid = n.getAttribute && n.getAttribute('data-f');
+        if (tag === 'IMG' && fid && /^[A-Za-z0-9]{8,40}$/.test(fid)) {   // attachment image: src is rebuilt, never copied
+          const im = document.createElement('img'); im.setAttribute('data-f', fid); im.setAttribute('src', '/api/files/' + fid); im.setAttribute('alt', ''); dst.appendChild(im); continue;
+        }
+        if (tag === 'A' && fid && /^[A-Za-z0-9]{8,40}$/.test(fid) && n.classList.contains('att')) {   // file chip
+          const nm = (n.getAttribute('data-n') || n.textContent || 'file').slice(0, 120), ch = document.createElement('a');
+          ch.className = 'att'; ch.setAttribute('data-f', fid); ch.setAttribute('data-n', nm); ch.setAttribute('contenteditable', 'false'); ch.setAttribute('href', '/api/files/' + fid); ch.textContent = nm; dst.appendChild(ch); continue;
+        }
         if (ALLOWED.has(tag)) {
           const el = document.createElement(tag.toLowerCase());
           if (tag === 'UL' && n.getAttribute('data-check') === '1') el.setAttribute('data-check', '1');
@@ -275,6 +283,38 @@ function toggleMenu(btn) {
   const br = btn.getBoundingClientRect(), er = $('#ed').getBoundingClientRect();
   m.style.left = Math.max(4, br.left - er.left) + 'px'; m.style.top = (br.bottom - er.top + 4) + 'px'; m.hidden = false;
 }
+/* attachments: images inline, other files as chips; stored on the server volume */
+const PAPERCLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg>';
+async function shrink(file) {   // photos are downscaled to 1600px WebP before upload
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    if (k === 1 && file.size < 400000) return file;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/webp', .86));
+    return b && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, '') + '.webp', { type: 'image/webp' }) : file;
+  } catch { return file; }
+}
+async function attachFiles(files) {
+  if (!user) return toast(t('att.signin'));
+  const sl = getSelection(); let rg = sl.rangeCount && ed.contains(sl.anchorNode) ? sl.getRangeAt(0).cloneRange() : null;
+  for (const f0 of files) {
+    if (f0.size > 30e6) { toast(t('att.big')); continue; }
+    const f = await shrink(f0);
+    if (f.size > 8 * 1024 * 1024) { toast(t('att.big')); continue; }
+    toast(t('att.up'));
+    let r; try { r = await fetch('/api/files', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(f.name || 'file') }, body: f }); } catch { r = null; }
+    if (!r || !r.ok) { toast(r && r.status === 413 ? t('att.big') : t('err.generic')); continue; }
+    const j = await r.json();
+    ed.focus(); if (rg) { sl.removeAllRanges(); sl.addRange(rg); }
+    const html = /^image\//.test(j.type) ? `<img data-f="${j.id}" src="/api/files/${j.id}" alt="">`
+      : `<a class="att" data-f="${j.id}" data-n="${esc(j.name)}" contenteditable="false" href="/api/files/${j.id}">${esc(j.name)}</a>`;
+    document.execCommand('insertHTML', false, html + '<p><br></p>'); rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
+  }
+  edit();
+}
+function pickFiles() { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.onchange = () => i.files.length && attachFiles([...i.files]); i.click(); }
 function insertTable() {
   ed.focus();
   const c = '<td><br></td>';
@@ -307,14 +347,19 @@ function bindEditor() {
   });
   ed.addEventListener('paste', e => {
     e.preventDefault(); const cd = e.clipboardData; if (!cd) return;
+    if (cd.files && cd.files.length) return attachFiles([...cd.files]);
     const html = cd.getData('text/html');
     if (html) document.execCommand('insertHTML', false, cleanHtml(html));
     else document.execCommand('insertText', false, cd.getData('text/plain'));
   });
   ed.addEventListener('drop', e => {
-    e.preventDefault(); const tx = e.dataTransfer && e.dataTransfer.getData('text/plain');
+    e.preventDefault(); const dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length) return attachFiles([...dt.files]);
+    const tx = dt && dt.getData('text/plain');
     if (tx) document.execCommand('insertText', false, tx);
   });
+  ed.addEventListener('click', e => { const c = e.target.closest && e.target.closest('a.att'); if (c) { e.preventDefault(); window.open(c.getAttribute('href'), '_blank', 'noopener'); } });
+  ed.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   ed.addEventListener('mousedown', e => {   // tap the circle to tick a checklist item
     const li = e.target; if (!li || li.tagName !== 'LI' || !li.parentNode || li.parentNode.dataset.check !== '1') return;
     if (e.clientX - li.getBoundingClientRect().left < parseFloat(getComputedStyle(li).paddingLeft)) {
@@ -332,6 +377,7 @@ function bindEditor() {
     if (c === 'menu') return toggleMenu(b);
     if (c === 'check') return toggleCheck();
     if (c === 'table') return insertTable();
+    if (c === 'attach') return pickFiles();
     if (c === 'block') { $('#fmtMenu').hidden = true; return cmd('formatBlock', '<' + b.dataset.v + '>'); }
     cmd(c);
   };
@@ -385,7 +431,8 @@ function renderList() {
     return String(d.getFullYear());
   };
   let last = null;
-  const card = n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" draggable="true">
+  const thumb = n => { const m = /<img[^>]*data-f="([A-Za-z0-9]+)"/.exec(n.body || ''); return m ? `<span class="cth" style="background-image:url(/api/files/${m[1]})"></span>` : ''; };
+  const card = n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" draggable="true">${thumb(n)}
     <span class="ct">${n.pinned && !n.deleted ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
     <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
     ${showF ? `<span class="cf">${FOLDER_SVG}${esc(folderName(n.folder))}</span>` : ''}</button>`;

@@ -349,3 +349,11 @@ body.dnd .frow[data-k=all]{opacity:.5}
 .grp{position:sticky;top:0;z-index:2;background:var(--surface);padding:.55rem .9rem .3rem;font-size:.82rem;font-weight:700;color:var(--text)}
 [data-theme=dark] .grp{background:#1c1c1e}
 .list .grp:first-child{padding-top:.35rem}
+
+/* attachments */
+.rt img{max-width:100%;height:auto;border-radius:.6rem;display:block;margin:.5rem 0}
+.rt a.att{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .75rem;margin:.25rem 0;border-radius:.6rem;background:var(--surface2);color:var(--text);text-decoration:none;font-size:.92rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.rt a.att::before{content:"";width:1rem;height:1rem;flex:none;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat}
+.card{position:relative}
+.card .cth{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);width:3.9rem;height:3.9rem;border-radius:.45rem;background:#000 center/cover no-repeat}
+.card:has(.cth) .ct,.card:has(.cth) .cs,.card:has(.cth) .cf{padding-right:4.7rem}

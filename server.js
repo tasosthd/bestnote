@@ -18,6 +18,26 @@ const MIME = {
 };
 
 const store = createStore();
+const DATA = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, '..', 'data');
+const FILES = path.join(DATA, 'files');
+const MAX_FILE = 8 * 1024 * 1024, MAX_USER_FILES = 400 * 1024 * 1024;
+function sniff(b) {   // trust bytes, never the client's content-type
+  if (b.length > 12) {
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+    if (b.slice(0, 4).toString('hex') === '89504e47') return 'image/png';
+    if (b.slice(0, 4).toString('latin1') === 'GIF8') return 'image/gif';
+    if (b.slice(0, 4).toString('latin1') === 'RIFF' && b.slice(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
+  }
+  return null;
+}
+function readRaw(req, max) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > max) { reject(Object.assign(new Error('too_large'), { status: 413 })); req.destroy(); return; } chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks))); req.on('error', reject);
+  });
+}
+const userDirSize = dir => { try { return fs.readdirSync(dir).reduce((t, f) => t + (f.endsWith('.json') ? 0 : fs.statSync(path.join(dir, f)).size), 0); } catch { return 0; } };
 const loginFails = A.limiter(10, 15 * 60 * 1000);   // per ip+email
 const ipFails = A.limiter(40, 15 * 60 * 1000);      // per ip
 const signups = A.limiter(10, 60 * 60 * 1000);      // per ip
@@ -160,6 +180,28 @@ async function handleApi(req, res, pathname) {
     await store.setSettings(uid, s); return send(req, res, 200, { ok: true });
   }
 
+  if (pathname === '/api/files' && m === 'POST') {
+    const dir = path.join(FILES, uid); fs.mkdirSync(dir, { recursive: true });
+    const buf = await readRaw(req, MAX_FILE);
+    if (!buf.length) return send(req, res, 400, { error: 'invalid' });
+    if (userDirSize(dir) + buf.length > MAX_USER_FILES) return send(req, res, 413, { error: 'quota' });
+    const id = A.uid().replace(/-/g, '').slice(0, 24);
+    let name = 'file'; try { name = decodeURIComponent(String(req.headers['x-file-name'] || 'file')); } catch {}
+    name = name.replace(/[\u0000-\u001f\\/:*?"<>|]/g, '_').slice(0, 120) || 'file';
+    const type = sniff(buf) || 'application/octet-stream';
+    fs.writeFileSync(path.join(dir, id), buf); fs.writeFileSync(path.join(dir, id + '.json'), JSON.stringify({ name, type, size: buf.length }));
+    return send(req, res, 200, { id, name, type, size: buf.length });
+  }
+  const fm = pathname.match(/^\/api\/files\/([A-Za-z0-9]{8,40})$/);
+  if (fm && m === 'GET') {
+    const dir = path.join(FILES, uid); let meta, buf;
+    try { meta = JSON.parse(fs.readFileSync(path.join(dir, fm[1] + '.json'), 'utf8')); buf = fs.readFileSync(path.join(dir, fm[1])); } catch { return send(req, res, 404, { error: 'not_found' }); }
+    const inline = /^image\/(jpeg|png|gif|webp)$/.test(meta.type);
+    res.writeHead(200, { ...baseHeaders(req), 'Content-Type': inline ? meta.type : 'application/octet-stream', 'Content-Length': buf.length,
+      'Content-Disposition': (inline ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(meta.name), 'Cache-Control': 'private, max-age=31536000, immutable' });
+    return res.end(buf);
+  }
+
   if (pathname === '/api/notes' && m === 'GET') return send(req, res, 200, { notes: await store.listNotes(uid) });
 
   if (pathname === '/api/sync' && m === 'POST') {
@@ -188,6 +230,7 @@ async function handleApi(req, res, pathname) {
     const ok = typeof b.password === 'string' && b.password.length <= 200 && await A.verifyPassword(b.password, a.user.passHash);
     if (!ok) { loginFails.hit(uid); return send(req, res, 401, { error: 'bad_credentials' }); }
     await store.deleteUser(uid);
+    try { fs.rmSync(path.join(FILES, uid), { recursive: true, force: true }); } catch {}
     return send(req, res, 200, { ok: true }, { 'Set-Cookie': cookieHeader(req, '', 0) });
   }
 
