@@ -59,7 +59,7 @@ const T = {
     'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
     'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
     'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
-    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'lock.item': 'Lock note…', 'lock.now': 'Lock now', 'lock.remove': 'Remove lock', 'lock.locked': 'Locked note', 'lock.set': 'Set a password for this note', 'lock.ok': 'Lock', 'lock.unlock': 'Unlock', 'lock.short': 'At least 4 characters', 'lock.mismatch': 'Passwords do not match', 'lock.wrong': 'Wrong password', 'lock.done': 'Note locked', 'lock.removed': 'Lock removed', 'lock.title': 'This note is locked', 'lock.hint': 'Enter the password to view it. If you forget it, the note cannot be recovered.', 'lock.pwph': 'Password', 'lock.cancel': 'Cancel', 'lock.again': 'Repeat password', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
     emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
@@ -108,7 +108,7 @@ const T = {
     'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
     'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
     'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
-    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'lock.item': 'Κλείδωμα σημείωσης…', 'lock.now': 'Κλείδωμα τώρα', 'lock.remove': 'Αφαίρεση κλειδώματος', 'lock.locked': 'Κλειδωμένη σημείωση', 'lock.set': 'Όρισε κωδικό για αυτή τη σημείωση', 'lock.ok': 'Κλείδωμα', 'lock.unlock': 'Ξεκλείδωμα', 'lock.short': 'Τουλάχιστον 4 χαρακτήρες', 'lock.mismatch': 'Οι κωδικοί δεν ταιριάζουν', 'lock.wrong': 'Λάθος κωδικός', 'lock.done': 'Η σημείωση κλειδώθηκε', 'lock.removed': 'Το κλείδωμα αφαιρέθηκε', 'lock.title': 'Η σημείωση είναι κλειδωμένη', 'lock.hint': 'Γράψε τον κωδικό για να τη δεις. Αν τον ξεχάσεις, η σημείωση δεν ανακτάται.', 'lock.pwph': 'Κωδικός', 'lock.cancel': 'Ακύρωση', 'lock.again': 'Επανάληψη κωδικού', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
     emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
@@ -197,6 +197,7 @@ function bind() {
 
 /* ---------- rich text ---------- */
 const ed = $('#body');
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const MARK = '<!--h-->';   // body starting with this marker is HTML; anything else is legacy plain text
 const ALLOWED = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'H1', 'H2', 'H3', 'UL', 'OL', 'LI', 'PRE', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH']);
 const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT', 'SVG', 'MATH', 'TITLE', 'HEAD', 'LINK', 'META']);
@@ -237,7 +238,7 @@ function cleanHtml(html) {
 const toHtml = body => !body ? '' : body.startsWith(MARK) ? cleanHtml(body.slice(MARK.length))
   : body.split('\n').map(l => '<p>' + (esc(l) || '<br>') + '</p>').join('');
 function toText(body) {
-  if (!body) return '';
+  if (!body || body.startsWith(LOCK)) return '';
   let v = textCache.get(body); if (v !== undefined) return v;
   if (body.startsWith(MARK)) {
     const html = body.slice(MARK.length).replace(/<\/?(p|div|li|ul|ol|h[1-3]|pre|table|tr|td|th)\b[^>]*>|<br\s*\/?>/gi, ' ');
@@ -247,7 +248,7 @@ function toText(body) {
   textCache.set(body, v); return v;
 }
 const setEditor = body => { ed.innerHTML = toHtml(body); ed.scrollTop = 0; };
-const serialize = () => (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3,table')) ? '' : MARK + ed.innerHTML;
+const serialize = () => (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3,table,img,a.att')) ? '' : MARK + ed.innerHTML;
 
 function selNode(tag) {
   const s = getSelection(); let n = s.rangeCount ? s.anchorNode : null;
@@ -342,7 +343,7 @@ function bindEditor() {
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
   ed.addEventListener('input', e => {
     if (e.inputType === 'insertParagraph') { const li = selNode('LI'); if (li && li.parentNode.dataset.check === '1') li.dataset.done = '0'; }
-    if (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3,table') && ed.innerHTML) ed.innerHTML = '';
+    if (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3,table,img,a.att') && ed.innerHTML) ed.innerHTML = '';
     edit(); updateFmt();
   });
   ed.addEventListener('paste', e => {
@@ -433,8 +434,8 @@ function renderList() {
   let last = null;
   const thumb = n => { const m = /<img[^>]*data-f="([A-Za-z0-9]+)"/.exec(n.body || ''); return m ? `<span class="cth" style="background-image:url(/api/files/${m[1]})"></span>` : ''; };
   const card = n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" draggable="true">${thumb(n)}
-    <span class="ct">${n.pinned && !n.deleted ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
-    <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
+    <span class="ct">${n.pinned && !n.deleted ? `<span class="pn">${PIN}</span>` : ''}${isLocked(n) ? `<span class="pn">${LOCK_SVG}</span>` : ''}${esc(n.title || t('untitled'))}</span>
+    <span class="cs"><span class="cd">${fmt(n.updated)}</span>${isLocked(n) ? esc(t('lock.locked')) : esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
     ${showF ? `<span class="cf">${FOLDER_SVG}${esc(folderName(n.folder))}</span>` : ''}</button>`;
   el.innerHTML = a.map(n => {
     if (!byDate) return card(n);
@@ -536,6 +537,58 @@ function paintFoot() {
   const tx = toText(n.body).trim(), w = tx ? tx.split(/\s+/).length : 0;
   f.textContent = `${w} ${t('words')} · ${tx.length} ${t('chars')}`;
 }
+/* ---------- locked notes: AES-GCM in the browser, the server only ever sees ciphertext ---------- */
+const LOCK = 'LOCK1:', unl = new Map();   // id -> { pw, key, salt, html } while unlocked this session
+const isLocked = n => !!n && typeof n.body === 'string' && n.body.startsWith(LOCK);
+const b64 = u => { let s = ''; new Uint8Array(u).forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function sealNote(U) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, U.key, new TextEncoder().encode(U.html));
+  return LOCK + b64(U.salt) + '.' + b64(iv) + '.' + b64(ct);
+}
+async function openNote(body, pw) {   // throws on wrong password
+  const [s, i, c] = body.slice(LOCK.length).split('.'), salt = unb64(s), key = await deriveKey(pw, salt);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(i) }, key, unb64(c));
+  return { pw, key, salt, html: new TextDecoder().decode(pt) };
+}
+function askPassword({ title, confirm: conf, ok }) {
+  return new Promise(res => {
+    const d = $('#pwDlg'); $('#pwTitle').textContent = title; $('#pwOk').textContent = ok || t('lock.ok');
+    const p1 = $('#pw1'), p2 = $('#pw2'), er = $('#pwErr'); p1.value = p2.value = ''; er.textContent = ''; p2.hidden = !conf; d.hidden = false; p1.focus();
+    const done = v => { d.hidden = true; $('#pwOk').onclick = $('#pwCancel').onclick = d.onkeydown = null; res(v); };
+    const go = () => { if (p1.value.length < 4) { er.textContent = t('lock.short'); return; } if (conf && p1.value !== p2.value) { er.textContent = t('lock.mismatch'); return; } done(p1.value); };
+    $('#pwOk').onclick = go; $('#pwCancel').onclick = () => done(null);
+    d.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') done(null); };
+  });
+}
+async function lockNote() {
+  const n = get(); if (!n || n.deleted || isLocked(n)) return;
+  if (dirty) commit();
+  const pw = await askPassword({ title: t('lock.set'), confirm: true }); if (!pw) return;
+  const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(pw, salt), U = { pw, key, salt, html: serialize() };
+  n.body = await sealNote(U); n.updated = Date.now(); unl.set(n.id, U); commit(); open(n.id); toast(t('lock.done'));
+}
+function relock() { const n = get(); if (!n) return; if (dirty) commit(); unl.delete(n.id); open(n.id); }
+function unlockForever() {
+  const n = get(), U = n && unl.get(n.id); if (!U) return;
+  n.body = U.html; n.updated = Date.now(); unl.delete(n.id); commit(); open(n.id); toast(t('lock.removed'));
+}
+async function tryUnlock() {
+  const n = get(), inp = $('#lockPw'), er = $('#lockErr'); if (!n || !inp.value) return;
+  try { const U = await openNote(n.body, inp.value); unl.set(n.id, U); inp.value = ''; er.textContent = ''; open(n.id); }
+  catch { er.textContent = t('lock.wrong'); inp.select(); }
+}
+function paintLock(n) {
+  const show = isLocked(n) && !unl.has(n.id);
+  $('#lockScreen').hidden = !show; $('#title').hidden = show; ed.hidden = show; $('#foot').hidden = show || $('#foot').hidden;
+  $('#edbar').querySelectorAll('[data-cmd]').forEach(b => { b.disabled = show; });
+  if (show) { $('#lockPw').value = ''; $('#lockErr').textContent = ''; setTimeout(() => $('#lockPw').focus(), 30); }
+}
 function paintEditor() {
   const n = get(); if (!n) return;
   paintFoot();
@@ -547,10 +600,10 @@ function open(id) {
   const n = notes.find(x => x.id === id); if (!n) return;
   cur = id; dirty = false;
   $('#edEmpty').hidden = true; $('#ed').hidden = false;
-  $('#title').value = n.title; setEditor(n.body);
+  $('#title').value = n.title; setEditor(isLocked(n) ? (unl.has(id) ? unl.get(id).html : '') : n.body);
   const ro = !!n.deleted;
   ed.contentEditable = ro ? 'false' : 'true'; $('#title').readOnly = ro; $('#edbar').classList.toggle('ro', ro);
-  paintEditor(); setStatus(true); renderList();
+  paintEditor(); paintLock(n); setStatus(true); renderList();
   $('#app').dataset.pane = 'editor';
 }
 function closeEditor() {
@@ -564,11 +617,19 @@ function create() {
 }
 function edit() {
   const n = get(); if (!n || n.deleted) return;
-  n.title = $('#title').value; n.body = serialize(); n.updated = Date.now();
+  n.title = $('#title').value; n.updated = Date.now();
+  if (isLocked(n)) { const U = unl.get(n.id); if (!U) return; U.html = serialize(); U.pending = true; } else n.body = serialize();
   dirty = true; setStatus(false); paintFoot();
   clearTimeout(saveT); if (S.autosave) saveT = setTimeout(commit, 350);
 }
-function commit() { clearTimeout(saveT); persist(); dirty = false; setStatus(true); renderList(); push(get()); }
+function commit() {
+  clearTimeout(saveT); const n = get(), U = n && isLocked(n) && unl.get(n.id);
+  if (U && U.pending) {   // re-encrypt before anything is stored or sent
+    U.pending = false; const html = U.html;
+    sealNote(U).then(b => { n.body = b; persist(); push(n); renderList(); }); dirty = false; setStatus(true); return;
+  }
+  persist(); dirty = false; setStatus(true); renderList(); push(get());
+}
 function remove() {
   const n = get(); if (!n) return;
   if (n.deleted) {   // permanent
@@ -626,7 +687,7 @@ function popup(btn, items) {
   m.style.top = Math.max(8, Math.min(br.bottom + 4, innerHeight - m.offsetHeight - 8)) + 'px';
 }
 function plainText(n) {
-  const b = n.body || ''; let txt = b;
+  const b = isLocked(n) ? ((unl.get(n.id) || {}).html || '') : (n.body || ''); let txt = b;
   if (b.startsWith(MARK)) {
     const html = b.slice(MARK.length).replace(/<\/(p|div|li|h[1-3]|pre|tr)>|<br\s*\/?>/gi, '\n').replace(/<\/t[dh]>/gi, '\t');
     txt = new DOMParser().parseFromString(html, 'text/html').body.textContent;
@@ -641,10 +702,13 @@ function copyNote() {
 function togglePin() { const n = get(); if (!n || n.deleted) return; n.pinned = !n.pinned; n.updated = Date.now(); commit(); paintEditor(); }
 function noteItems(n, withDelete) {
   if (n.deleted) return [{ label: t('recover'), fn: recover }, { label: t('delete'), danger: true, fn: remove }];
-  const items = [];
+  const items = [], lk = isLocked(n), open_ = lk && unl.has(n.id);
+  if (!lk) items.push({ label: t('lock.item'), fn: lockNote });
+  else if (open_) items.push({ label: t('lock.now'), fn: relock }, { label: t('lock.remove'), fn: unlockForever });
+  if (lk && !open_) { items.push({ label: n.pinned ? t('pin.unpin') : t('pin.pin'), fn: togglePin }); } else {
   if (navigator.share) items.push({ label: t('share.share'), fn: shareNote });
   items.push({ label: t('share.copy'), fn: copyNote });
-  items.push({ label: n.pinned ? t('pin.unpin') : t('pin.pin'), fn: togglePin });
+  items.push({ label: n.pinned ? t('pin.unpin') : t('pin.pin'), fn: togglePin }); }
   items.push({ sep: true }, { header: true, label: t('folder.move') }, { label: t('folder.notes'), on: !n.folder, fn: () => moveTo('') });
   folders().forEach(f => items.push({ label: f.name, on: n.folder === f.id, fn: () => moveTo(f.id) }));
   if (withDelete) items.push({ sep: true }, { label: t('delete'), danger: true, fn: remove });
@@ -652,6 +716,7 @@ function noteItems(n, withDelete) {
 }
 function bindUI() {
   bindDrag();
+  $('#lockGo').addEventListener('click', tryUnlock); $('#lockPw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
   $('#sideToggle').addEventListener('click', () => setSide($('#app').dataset.side !== 'open'));
   $('#scrim').addEventListener('click', () => setSide(false));
   $('#folders').addEventListener('click', e => {

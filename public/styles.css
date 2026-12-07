@@ -357,3 +357,17 @@ body.dnd .frow[data-k=all]{opacity:.5}
 .card{position:relative}
 .card .cth{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);width:3.9rem;height:3.9rem;border-radius:.45rem;background:#000 center/cover no-repeat}
 .card:has(.cth) .ct,.card:has(.cth) .cs,.card:has(.cth) .cf{padding-right:4.7rem}
+
+/* locked notes */
+.pwdlg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.5);padding:1rem}
+.pwcard{width:min(22rem,100%);background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.3rem;display:flex;flex-direction:column;gap:.7rem;box-shadow:var(--shadow)}
+.pwcard h3{font-size:1.05rem}
+.pwcard input,.lockbox input{padding:.65rem .8rem;border-radius:.6rem;border:1px solid var(--border);background:var(--surface2);outline:none;width:100%}
+.pwcard input:focus,.lockbox input:focus{border-color:var(--accent)}
+.pwerr{min-height:1.1rem;color:#ef4444;font-size:.85rem}
+.pwrow{display:flex;gap:.5rem;justify-content:flex-end}
+.lockscreen{flex:1;display:grid;place-items:center;padding:1.5rem}
+.lockbox{display:flex;flex-direction:column;align-items:center;gap:.65rem;text-align:center;max-width:20rem;width:100%}
+.lockbox svg{width:3rem;height:3rem;color:var(--accent)}
+.lockbox p{color:var(--muted);font-size:.9rem}
+.card .pn svg{vertical-align:-.1rem}
