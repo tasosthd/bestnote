@@ -94,7 +94,7 @@ function cleanNote(x) {
   if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !ID_RE.test(x.id)) return null;
   const now = Date.now(), ts = v => (Number.isFinite(+v) && +v > 0 ? Math.min(Math.floor(+v), now + 86400000) : now);
   return {
-    id: x.id, title: String(x.title ?? '').slice(0, 200), body: String(x.body ?? '').slice(0, 100000),
+    id: x.id, title: String(x.title ?? '').slice(0, 200), body: String(x.body ?? '').slice(0, 300000),
     color: Math.min(5, Math.max(0, Math.floor(+x.color) || 0)), pinned: !!x.pinned, created: ts(x.created), updated: ts(x.updated)
   };
 }
