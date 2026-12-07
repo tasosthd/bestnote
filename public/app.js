@@ -5,7 +5,7 @@ const NK = 'notes.v1', SK = 'notes.settings.v1';
 const DEF = {
   theme: 'system', accent: '#f5b301', font: 'system', fontSize: 16, lineHeight: 1.6,
   radius: 14, density: 'comfortable', layout: 'list', animations: true,
-  lang: 'en', autosave: true, confirmDelete: true, sort: 'updated', wordCount: true, spellcheck: true
+  lang: 'en', folders: '[]', autosave: true, confirmDelete: true, sort: 'updated', wordCount: false, spellcheck: true
 };
 const APPEARANCE = ['theme', 'accent', 'font', 'fontSize', 'lineHeight', 'radius', 'density', 'layout', 'animations'];
 const FONTS = {
@@ -55,6 +55,12 @@ const T = {
     'acct.signin': 'Sign in / Sign up', 'acct.logout': 'Log out', 'acct.delete': 'Delete account',
     'acct.delete.confirm': 'Permanently delete your account and ALL your notes?', 'acct.delete.pw': 'Enter your password to confirm:',
     offline: 'Offline. Will sync when you are back.', welcomeBack: 'Welcome, {name}',
+    'share.title': 'Share', 'share.share': 'Share…', 'share.copy': 'Copy text', 'share.copied': 'Copied', 'pin.pin': 'Pin note', 'pin.unpin': 'Unpin note', 'fmt.table': 'Table',
+    'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
+    'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
+    'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
     'fmt.title': 'Title', 'fmt.heading': 'Heading', 'fmt.sub': 'Subheading', 'fmt.body': 'Body', 'fmt.mono': 'Monospaced',
@@ -98,6 +104,12 @@ const T = {
     'acct.signin': 'Σύνδεση / Εγγραφή', 'acct.logout': 'Αποσύνδεση', 'acct.delete': 'Διαγραφή λογαριασμού',
     'acct.delete.confirm': 'Οριστική διαγραφή του λογαριασμού και ΟΛΩΝ των σημειώσεων;', 'acct.delete.pw': 'Γράψε τον κωδικό σου για επιβεβαίωση:',
     offline: 'Εκτός σύνδεσης. Θα συγχρονιστεί όταν επανέλθεις.', welcomeBack: 'Καλώς ήρθες, {name}',
+    'share.title': 'Κοινοποίηση', 'share.share': 'Κοινοποίηση…', 'share.copy': 'Αντιγραφή κειμένου', 'share.copied': 'Αντιγράφηκε', 'pin.pin': 'Καρφίτσωμα σημείωσης', 'pin.unpin': 'Ξεκαρφίτσωμα σημείωσης', 'fmt.table': 'Πίνακας',
+    'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
+    'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
+    'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
     'fmt.title': 'Τίτλος', 'fmt.heading': 'Επικεφαλίδα', 'fmt.sub': 'Υποεπικεφαλίδα', 'fmt.body': 'Κείμενο', 'fmt.mono': 'Μονόσπαστη',
@@ -166,6 +178,7 @@ function set(k, v) {
   S[k] = v; write(SK, S); apply(); sync(); pushSettings();
   if (['sort', 'layout', 'lang'].includes(k)) { renderList(); paintEditor(); setStatus(!dirty); }
   if (k === 'lang') { paintAccount(); setAuthMode(authMode); }
+  if (k === 'lang' || k === 'folders') { renderSide(); renderList(); }
   if (k === 'autosave' && v && dirty) commit();
   if (k === 'wordCount') paintFoot();
 }
@@ -185,7 +198,7 @@ function bind() {
 /* ---------- rich text ---------- */
 const ed = $('#body');
 const MARK = '<!--h-->';   // body starting with this marker is HTML; anything else is legacy plain text
-const ALLOWED = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'H1', 'H2', 'H3', 'UL', 'OL', 'LI', 'PRE', 'CODE']);
+const ALLOWED = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'H1', 'H2', 'H3', 'UL', 'OL', 'LI', 'PRE', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH']);
 const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT', 'SVG', 'MATH', 'TITLE', 'HEAD', 'LINK', 'META']);
 const textCache = new Map();
 
@@ -219,14 +232,14 @@ function toText(body) {
   if (!body) return '';
   let v = textCache.get(body); if (v !== undefined) return v;
   if (body.startsWith(MARK)) {
-    const html = body.slice(MARK.length).replace(/<\/?(p|div|li|ul|ol|h[1-3]|pre)\b[^>]*>|<br\s*\/?>/gi, ' ');
+    const html = body.slice(MARK.length).replace(/<\/?(p|div|li|ul|ol|h[1-3]|pre|table|tr|td|th)\b[^>]*>|<br\s*\/?>/gi, ' ');
     v = new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
   } else v = body;
   if (textCache.size > 500) textCache.clear();
   textCache.set(body, v); return v;
 }
 const setEditor = body => { ed.innerHTML = toHtml(body); ed.scrollTop = 0; };
-const serialize = () => (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3')) ? '' : MARK + ed.innerHTML;
+const serialize = () => (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3,table')) ? '' : MARK + ed.innerHTML;
 
 function selNode(tag) {
   const s = getSelection(); let n = s.rangeCount ? s.anchorNode : null;
@@ -248,7 +261,7 @@ function toggleCheck() {
 function updateFmt() {
   if (document.activeElement !== ed) return;
   const q = c => { try { return document.queryCommandState(c); } catch { return false; } };
-  $$('#fmt [data-cmd]').forEach(b => {
+  $$('#edbar [data-cmd], #fmtMenu [data-cmd]').forEach(b => {
     const c = b.dataset.cmd; let on = false;
     if (['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList'].includes(c)) on = q(c);
     if (c === 'insertUnorderedList' && inCheckUl()) on = false;
@@ -262,11 +275,34 @@ function toggleMenu(btn) {
   const br = btn.getBoundingClientRect(), er = $('#ed').getBoundingClientRect();
   m.style.left = Math.max(4, br.left - er.left) + 'px'; m.style.top = (br.bottom - er.top + 4) + 'px'; m.hidden = false;
 }
+function insertTable() {
+  ed.focus();
+  const c = '<td><br></td>';
+  document.execCommand('insertHTML', false, `<table id="__nt"><tbody><tr>${c}${c}</tr><tr>${c}${c}</tr></tbody></table><p><br></p>`);
+  const tb = ed.querySelector('#__nt');
+  if (tb) {   // caret into the first cell, like Apple Notes
+    tb.removeAttribute('id');
+    const r = document.createRange(); r.selectNodeContents(tb.querySelector('td')); r.collapse(true);
+    const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+  }
+  edit();
+}
+function tabCell(back) {   // Tab / Shift+Tab move between cells; Tab in the last cell adds a row
+  const td = selNode('TD') || selNode('TH'); if (!td) return;
+  const cells = [...td.closest('table').querySelectorAll('td,th')], i = cells.indexOf(td);
+  let next = cells[i + (back ? -1 : 1)];
+  if (!next && !back) {
+    const tr = td.parentNode.cloneNode(true); tr.querySelectorAll('td,th').forEach(x => { x.innerHTML = '<br>'; });
+    td.parentNode.parentNode.appendChild(tr); next = tr.firstElementChild;
+  }
+  if (next) { const r = document.createRange(); r.selectNodeContents(next); r.collapse(true); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+  edit();
+}
 function bindEditor() {
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
   ed.addEventListener('input', e => {
     if (e.inputType === 'insertParagraph') { const li = selNode('LI'); if (li && li.parentNode.dataset.check === '1') li.dataset.done = '0'; }
-    if (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3') && ed.innerHTML) ed.innerHTML = '';
+    if (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3,table') && ed.innerHTML) ed.innerHTML = '';
     edit(); updateFmt();
   });
   ed.addEventListener('paste', e => {
@@ -287,6 +323,7 @@ function bindEditor() {
   });
   ed.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); toggleCheck(); }
+    else if (e.key === 'Tab' && (selNode('TD') || selNode('TH'))) { e.preventDefault(); tabCell(e.shiftKey); }
   });
   $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
   const bar = e => {
@@ -294,10 +331,11 @@ function bindEditor() {
     const c = b.dataset.cmd;
     if (c === 'menu') return toggleMenu(b);
     if (c === 'check') return toggleCheck();
+    if (c === 'table') return insertTable();
     if (c === 'block') { $('#fmtMenu').hidden = true; return cmd('formatBlock', '<' + b.dataset.v + '>'); }
     cmd(c);
   };
-  ['#fmt', '#fmtMenu'].forEach(s => {
+  ['#edbar', '#fmtMenu'].forEach(s => {
     $(s).addEventListener('mousedown', e => e.preventDefault());   // keep editor focus + selection
     $(s).addEventListener('click', bar);
   });
@@ -306,27 +344,76 @@ function bindEditor() {
 }
 
 /* ---------- notes ---------- */
+let sel = 'all';
+let fedit = null;   // inline folder editor state: {id:null} new | {id} rename   // 'all' | 'f:' (default folder) | 'f:<id>' | 'trash'
+const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const FOLDER_SVG = SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>');
+const TRASH_SVG = SV('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>');
+const PIN = '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/></svg>';
+
+const folders = () => { try { const a = JSON.parse(S.folders); return Array.isArray(a) ? a.filter(f => f && typeof f.id === 'string' && typeof f.name === 'string') : []; } catch { return []; } };
+const saveFolders = a => set('folders', JSON.stringify(a));
+const folderName = id => id ? ((folders().find(f => f.id === id) || {}).name || t('folder.notes')) : t('folder.notes');
+const inFolder = (n, k) => k === 'all' || (n.folder || '') === k.slice(2);
+
 function fmt(ts) {
-  const d = new Date(ts), loc = S.lang === 'el' ? 'el-GR' : 'en-GB';
-  return d.toDateString() === new Date().toDateString()
-    ? d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+  const d = new Date(ts), now = new Date(), loc = S.lang === 'el' ? 'el-GR' : 'en-GB';
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), diff = Math.round((day(now) - day(d)) / 864e5);
+  if (diff <= 0) return d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  if (diff === 1) return t('yesterday');
+  if (diff < 7) return d.toLocaleDateString(loc, { weekday: 'long' });
+  return d.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: '2-digit' });
 }
 function sorted() {
-  const f = q.trim().toLowerCase();
-  const key = S.sort === 'created' ? 'created' : 'updated';
-  return notes.filter(n => !f || (n.title + ' ' + toText(n.body)).toLowerCase().includes(f))
+  const f = q.trim().toLowerCase(), key = S.sort === 'created' ? 'created' : 'updated';
+  const inSel = n => f ? !n.deleted : sel === 'trash' ? !!n.deleted : !n.deleted && inFolder(n, sel);
+  return notes.filter(n => inSel(n) && (!f || (n.title + ' ' + toText(n.body)).toLowerCase().includes(f)))
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
       (S.sort === 'title' ? (a.title || '').localeCompare(b.title || '') : b[key] - a[key]));
 }
-const PIN = '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/></svg>';
-
 function renderList() {
-  const a = sorted(), el = $('#list');
-  if (!a.length) { el.innerHTML = `<div class="none">${esc(q ? t('noResults') : t('emptyList'))}</div>`; return; }
+  const a = sorted(), el = $('#list'), showF = sel === 'all' || sel === 'trash' || !!q.trim();
+  if (!a.length) { el.innerHTML = `<div class="none">${esc(q.trim() ? t('noResults') : sel === 'trash' ? t('emptyTrash') : t('emptyList'))}</div>`; return; }
   el.innerHTML = a.map(n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}">
-    <span class="ct">${n.pinned ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
-    <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span></button>`).join('');
+    <span class="ct">${n.pinned && !n.deleted ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
+    <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
+    ${showF ? `<span class="cf">${FOLDER_SVG}${esc(folderName(n.folder))}</span>` : ''}</button>`).join('');
+}
+function renderSide() {
+  const alive = notes.filter(n => !n.deleted), fl = folders();
+  const rows = [
+    { k: 'all', name: t('folder.all'), n: alive.length },
+    { k: 'f:', name: t('folder.notes'), n: alive.filter(n => !n.folder).length },
+    ...fl.map(f => ({ k: 'f:' + f.id, name: f.name, n: alive.filter(n => n.folder === f.id).length, id: f.id })),
+    { k: 'trash', name: t('folder.trash'), n: notes.length - alive.length, trash: true }
+  ];
+  const rowHtml = r => `<div class="frow${r.k === sel ? ' on' : ''}" data-k="${esc(r.k)}" role="button" tabindex="0">${r.trash ? TRASH_SVG : FOLDER_SVG}<span class="fn">${esc(r.name)}</span>${r.id ? `<button class="fmore" type="button" data-id="${esc(r.id)}" aria-label="Folder options">⋯</button>` : ''}</div>`;
+  const editRow = val => `<div class="frow editing">${FOLDER_SVG}<input class="finput" maxlength="40" value="${esc(val)}" aria-label="${esc(t('folder.prompt'))}"></div>`;
+  const out = [];
+  rows.forEach(r => {
+    if (fedit && fedit.id === null && r.trash) out.push(editRow(t('folder.new')));
+    out.push(fedit && fedit.id && r.id === fedit.id ? editRow(r.name) : rowHtml(r));
+  });
+  $('#folders').innerHTML = out.join('');
+  if (fedit) { const i = $('.finput'); if (i) { i.focus(); i.select(); } }
+}
+function pickSel(k) {
+  if (dirty) commit();
+  sel = k; q = ''; $('#search').value = '';
+  view('notes');
+  if (cur) { const n = get(); if (!n || (k === 'trash' ? !n.deleted : (n.deleted || !inFolder(n, k)))) closeEditor(); }
+  renderSide(); renderList();
+  if (innerWidth <= 820) setSide(false);
+}
+function setSide(open) {
+  $('#app').dataset.side = open ? 'open' : 'closed';
+  if (innerWidth > 820) { try { localStorage.setItem('notes.side', open ? '1' : '0'); } catch {} }
+}
+function initSide() { let st = null; try { st = localStorage.getItem('notes.side'); } catch {} setSide(innerWidth > 820 ? st !== '0' : false); }
+function purgeOld() {   // Recently Deleted keeps notes for 30 days
+  const c = Date.now() - 30 * 864e5, old = notes.filter(n => n.deleted && n.deleted < c).map(n => n.id);
+  if (!old.length) return;
+  notes = notes.filter(n => !old.includes(n.id)); persist(); old.forEach(i => pendingDel.add(i)); savePending();
 }
 
 function paintFoot() {
@@ -338,18 +425,18 @@ function paintFoot() {
 }
 function paintEditor() {
   const n = get(); if (!n) return;
-  $('#pinBtn').classList.toggle('on', !!n.pinned);
   paintFoot();
 }
 function setStatus(saved) {
-  const s = $('#status'); s.dataset.state = saved ? 'saved' : 'unsaved'; s.textContent = t(saved ? 'saved' : 'unsaved');
+  const s = $('#status'); s.dataset.state = saved ? 'saved' : 'unsaved'; s.textContent = S.autosave ? '' : t(saved ? 'saved' : 'unsaved');
 }
-
 function open(id) {
   const n = notes.find(x => x.id === id); if (!n) return;
   cur = id; dirty = false;
   $('#edEmpty').hidden = true; $('#ed').hidden = false;
   $('#title').value = n.title; setEditor(n.body);
+  const ro = !!n.deleted;
+  ed.contentEditable = ro ? 'false' : 'true'; $('#title').readOnly = ro; $('#edbar').classList.toggle('ro', ro);
   paintEditor(); setStatus(true); renderList();
   $('#app').dataset.pane = 'editor';
 }
@@ -358,11 +445,12 @@ function closeEditor() {
 }
 function create() {
   if (dirty) commit();
-  const n = { id: uid(), title: '', body: '', color: 0, pinned: false, created: Date.now(), updated: Date.now() };
-  notes.unshift(n); persist(); q = ''; $('#search').value = ''; open(n.id); view('notes'); $('#title').focus();
+  if (sel === 'trash') pickSel('all');
+  const n = { id: uid(), title: '', body: '', color: 0, pinned: false, folder: sel.length > 2 && sel.startsWith('f:') ? sel.slice(2) : '', deleted: 0, created: Date.now(), updated: Date.now() };
+  notes.unshift(n); persist(); q = ''; $('#search').value = ''; view('notes'); open(n.id); renderSide(); $('#title').focus();
 }
 function edit() {
-  const n = get(); if (!n) return;
+  const n = get(); if (!n || n.deleted) return;
   n.title = $('#title').value; n.body = serialize(); n.updated = Date.now();
   dirty = true; setStatus(false); paintFoot();
   clearTimeout(saveT); if (S.autosave) saveT = setTimeout(commit, 350);
@@ -370,15 +458,123 @@ function edit() {
 function commit() { clearTimeout(saveT); persist(); dirty = false; setStatus(true); renderList(); push(get()); }
 function remove() {
   const n = get(); if (!n) return;
+  if (n.deleted) {   // permanent
+    if (!confirm(t('confirmPerm'))) return;
+    notes = notes.filter(x => x !== n); dirty = false; persist(); closeEditor(); delRemote([n.id]); renderSide(); toast(t('deleted')); return;
+  }
   if (S.confirmDelete && !confirm(t('confirmDelete'))) return;
-  notes = notes.filter(x => x !== n); dirty = false; persist(); closeEditor(); delRemote([n.id]); toast(t('deleted'));
+  n.deleted = Date.now(); n.updated = Date.now(); commit(); closeEditor(); renderSide(); toast(t('movedTrash'));
+}
+function recover() {
+  const n = get(); if (!n) return;
+  n.deleted = 0; n.updated = Date.now();
+  if (n.folder && !folders().some(f => f.id === n.folder)) n.folder = '';
+  commit(); closeEditor(); renderSide(); toast(t('recovered'));
+}
+function moveTo(id) {
+  const n = get(); if (!n || n.deleted) return;
+  n.folder = id; n.updated = Date.now(); commit(); renderSide();
+  if (sel !== 'all' && !inFolder(n, sel)) closeEditor();
+}
+
+/* folders (inline editor row, like Apple Notes) */
+function newFolder() { if (fedit) return; fedit = { id: null }; if (innerWidth <= 820) setSide(true); renderSide(); }
+function renameFolder(id) { if (fedit) return; fedit = { id }; renderSide(); }
+function finishFolderEdit(ok) {
+  if (!fedit) return;
+  const e = fedit, inp = $('.finput'), name = ((inp && inp.value) || '').trim().slice(0, 40);
+  fedit = null;
+  if (ok && name) {
+    const f = folders();
+    if (e.id) { const x = f.find(y => y.id === e.id); if (x && x.name !== name) { x.name = name; saveFolders(f); return; } }
+    else if (f.length < 50) { const id = uid().slice(-8); f.push({ id, name }); saveFolders(f); pickSel('f:' + id); return; }
+  }
+  renderSide();
+}
+function deleteFolder(id) {
+  if (!confirm(t('folder.deleteConfirm'))) return;
+  const now = Date.now();
+  notes.filter(n => n.folder === id && !n.deleted).forEach(n => { n.deleted = now; n.updated = now; push(n); });
+  persist(); saveFolders(folders().filter(f => f.id !== id));
+  if (sel === 'f:' + id) pickSel('all'); else { renderSide(); renderList(); }
+}
+function popup(btn, items) {
+  const m = $('#popMenu'); m.innerHTML = '';
+  items.forEach(it => {
+    if (it.sep) { const d = document.createElement('div'); d.className = 'msep'; return m.appendChild(d); }
+    if (it.header) { const d = document.createElement('div'); d.className = 'mh'; d.textContent = it.label; return m.appendChild(d); }
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = (it.on ? '✓ ' : '') + it.label; if (it.danger) b.className = 'danger';
+    b.addEventListener('click', () => { m.hidden = true; it.fn(); }); m.appendChild(b);
+  });
+  m.hidden = false;
+  const br = btn.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(br.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = Math.max(8, Math.min(br.bottom + 4, innerHeight - m.offsetHeight - 8)) + 'px';
+}
+function plainText(n) {
+  const b = n.body || ''; let txt = b;
+  if (b.startsWith(MARK)) {
+    const html = b.slice(MARK.length).replace(/<\/(p|div|li|h[1-3]|pre|tr)>|<br\s*\/?>/gi, '\n').replace(/<\/t[dh]>/gi, '\t');
+    txt = new DOMParser().parseFromString(html, 'text/html').body.textContent;
+  }
+  return ((n.title ? n.title + '\n\n' : '') + txt).trim();
+}
+function shareNote() { const n = get(); if (n && navigator.share) navigator.share({ title: n.title || t('untitled'), text: plainText(n) }).catch(() => {}); }
+function copyNote() {
+  const n = get(); if (!n) return;
+  (navigator.clipboard ? navigator.clipboard.writeText(plainText(n)) : Promise.reject()).then(() => toast(t('share.copied')), () => toast(t('err.generic')));
+}
+function togglePin() { const n = get(); if (!n || n.deleted) return; n.pinned = !n.pinned; n.updated = Date.now(); commit(); paintEditor(); }
+function noteItems(n, withDelete) {
+  if (n.deleted) return [{ label: t('recover'), fn: recover }, { label: t('delete'), danger: true, fn: remove }];
+  const items = [];
+  if (navigator.share) items.push({ label: t('share.share'), fn: shareNote });
+  items.push({ label: t('share.copy'), fn: copyNote });
+  items.push({ label: n.pinned ? t('pin.unpin') : t('pin.pin'), fn: togglePin });
+  items.push({ sep: true }, { header: true, label: t('folder.move') }, { label: t('folder.notes'), on: !n.folder, fn: () => moveTo('') });
+  folders().forEach(f => items.push({ label: f.name, on: n.folder === f.id, fn: () => moveTo(f.id) }));
+  if (withDelete) items.push({ sep: true }, { label: t('delete'), danger: true, fn: remove });
+  return items;
+}
+function bindUI() {
+  $('#sideToggle').addEventListener('click', () => setSide($('#app').dataset.side !== 'open'));
+  $('#scrim').addEventListener('click', () => setSide(false));
+  $('#folders').addEventListener('click', e => {
+    const more = e.target.closest('.fmore');
+    if (more) { const id = more.dataset.id; return popup(more, [{ label: t('folder.rename'), fn: () => renameFolder(id) }, { label: t('folder.delete'), danger: true, fn: () => deleteFolder(id) }]); }
+    const r = e.target.closest('.frow'); if (r && !r.classList.contains('editing')) pickSel(r.dataset.k);
+  });
+  $('#folders').addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('finput')) finishFolderEdit(true); });
+  $('#folders').addEventListener('keydown', e => {
+    if (e.target.classList.contains('finput')) {
+      if (e.key === 'Enter') { e.preventDefault(); finishFolderEdit(true); } else if (e.key === 'Escape') { e.preventDefault(); finishFolderEdit(false); }
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('frow')) { e.preventDefault(); pickSel(e.target.dataset.k); }
+  });
+  $('#newFolder').addEventListener('click', newFolder);
+  $('#goSettings').addEventListener('click', () => { view('settings'); if (innerWidth <= 820) setSide(false); });
+  $('#goAppearance').addEventListener('click', () => { view('appearance'); if (innerWidth <= 820) setSide(false); });
+  $$('.pgback').forEach(b => b.addEventListener('click', () => view('notes')));
+  ['#newNoteBtn', '#fab', '#emptyNew'].forEach(s => $(s).addEventListener('click', create));
+  $('#recoverBtn').addEventListener('click', recover);
+  $('#shareBtn').addEventListener('click', e => { const n = get(); if (n) popup(e.currentTarget, noteItems(n, false)); });
+  $('#list').addEventListener('contextmenu', e => {   // right-click a note: pin, move, delete
+    const c = e.target.closest('.card'); if (!c) return; e.preventDefault();
+    if (dirty) commit(); open(c.dataset.id); const n = get(); if (!n) return;
+    popup({ getBoundingClientRect: () => ({ left: e.clientX, bottom: e.clientY - 4 }) }, noteItems(n, true));
+  });
+  document.addEventListener('mousedown', e => {
+    if (!e.target.closest('#popMenu') && !e.target.closest('.fmore') && !e.target.closest('#shareBtn')) $('#popMenu').hidden = true;
+  });
 }
 
 /* ---------- views ---------- */
 function view(v) {
   if (!['notes', 'settings', 'appearance'].includes(v)) v = 'notes';
   $('#app').dataset.view = v;
-  $$('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.nav === v));
+  $('#goSettings').classList.toggle('on', v === 'settings'); $('#goAppearance').classList.toggle('on', v === 'appearance');
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
 }
 function toast(m) {
@@ -407,6 +603,7 @@ function importData(file) {
         const n = {
           id: typeof x.id === 'string' && x.id ? x.id : uid(), title: String(x.title || ''), body: String(x.body || ''),
           color: Math.min(5, Math.max(0, +x.color || 0)), pinned: !!x.pinned,
+          folder: typeof x.folder === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.folder) ? x.folder : '', deleted: +x.deleted > 0 ? +x.deleted : 0,
           created: +x.created || Date.now(), updated: +x.updated || Date.now()
         };
         const i = notes.findIndex(y => y.id === n.id);
@@ -438,7 +635,7 @@ async function api(method, url, body) {
   return data;
 }
 const errMsg = e => { const k = 'err.' + e.code; return t(k) !== k ? t(k) : t('err.generic'); };
-const wire = n => ({ id: n.id, title: n.title, body: n.body, color: n.color || 0, pinned: !!n.pinned, created: n.created, updated: n.updated });
+const wire = n => ({ id: n.id, title: n.title, body: n.body, color: n.color || 0, pinned: !!n.pinned, folder: n.folder || '', deleted: n.deleted || 0, created: n.created, updated: n.updated });
 const lostSession = () => { user = null; paintAccount(); showAuth('login'); };
 
 function paintAccount() {
@@ -458,7 +655,7 @@ async function syncNow() {
     notes = r.notes.filter(n => !pendingDel.has(n.id)).map(n => { const l = local.get(n.id); return l && l.updated > n.updated ? l : n; });
     persist();
     if (cur) { const n = get(); if (!n) closeEditor(); else if (!dirty && n.updated !== before) open(cur); }
-    renderList();
+    renderSide(); renderList();
   } catch (e) {
     if (e.status === 401) lostSession(); else if (e.code === 'network') toast(t('offline'));
   } finally { syncing = false; }
@@ -497,7 +694,7 @@ async function onLogin(u, quiet) {
     if (OLD_ACCENTS.includes(S.accent)) { S.accent = DEF.accent; pushSettings(); }
     write(SK, S); apply(); sync();
   } else pushSettings();
-  paintAccount(); setAuthMode(authMode); renderList(); paintEditor();
+  paintAccount(); setAuthMode(authMode); renderSide(); renderList(); paintEditor();
   await syncNow();
   if (!quiet) toast(t('welcomeBack').replace('{name}', u.name));
 }
@@ -530,17 +727,15 @@ async function boot() {
 
 /* ---------- events ---------- */
 function init() {
-  apply(); bind(); sync(); renderList();
+  apply(); bind(); sync(); purgeOld(); renderSide(); renderList(); initSide();
 
-  $$('.nav-btn').forEach(b => b.addEventListener('click', () => view(b.dataset.nav)));
-  $('#newBtn').addEventListener('click', create);
+  bindUI();
   $('#search').addEventListener('input', e => { q = e.target.value; renderList(); });
   $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) { if (dirty) commit(); open(c.dataset.id); } });
   $('#title').addEventListener('input', edit);
   bindEditor();
   $('#saveBtn').addEventListener('click', () => { commit(); toast(t('saved')); });
   $('#backBtn').addEventListener('click', () => { if (dirty) commit(); closeEditor(); });
-  $('#pinBtn').addEventListener('click', () => { const n = get(); if (!n) return; n.pinned = !n.pinned; commit(); paintEditor(); });
   $('#delBtn').addEventListener('click', remove);
   $('#exportBtn').addEventListener('click', exportData);
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
