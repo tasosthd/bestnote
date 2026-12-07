@@ -59,7 +59,7 @@ const T = {
     'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
     'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
     'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
-    recover: 'Recover', confirmPerm: 'Delete this note forever?', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
     emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
@@ -108,7 +108,7 @@ const T = {
     'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
     'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
     'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
-    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
     emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
@@ -374,7 +374,7 @@ function sorted() {
 function renderList() {
   const a = sorted(), el = $('#list'), showF = sel === 'all' || sel === 'trash' || !!q.trim();
   if (!a.length) { el.innerHTML = `<div class="none">${esc(q.trim() ? t('noResults') : sel === 'trash' ? t('emptyTrash') : t('emptyList'))}</div>`; return; }
-  el.innerHTML = a.map(n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}">
+  el.innerHTML = a.map(n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" draggable="true">
     <span class="ct">${n.pinned && !n.deleted ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
     <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
     ${showF ? `<span class="cf">${FOLDER_SVG}${esc(folderName(n.folder))}</span>` : ''}</button>`).join('');
@@ -396,6 +396,33 @@ function renderSide() {
   });
   $('#folders').innerHTML = out.join('');
   if (fedit) { const i = $('.finput'); if (i) { i.focus(); i.select(); } }
+}
+function dropNote(id, k) {   // drag a note card onto a sidebar row
+  const n = notes.find(x => x.id === id); if (!n || k === 'all') return;
+  if (dirty) commit();
+  const now = Date.now();
+  if (k === 'trash') { if (n.deleted) return; n.deleted = now; }
+  else { const f = k.slice(2); if (!n.deleted && (n.folder || '') === f) return; n.deleted = 0; n.folder = f; }
+  n.updated = now; persist(); push(n); if (cur === id) closeEditor(); renderList(); renderSide(); toast(k === 'trash' ? t('movedTrash') : t('moved'));
+}
+function bindDrag() {
+  const L = $('#list'), F = $('#folders'); let over = null;
+  const clear = () => { if (over) over.classList.remove('drop'); over = null; };
+  L.addEventListener('dragstart', e => {
+    const c = e.target.closest('.card'); if (!c) return;
+    e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging'); document.body.classList.add('dnd');
+  });
+  L.addEventListener('dragend', e => { document.body.classList.remove('dnd'); clear(); const c = e.target.closest('.card'); if (c) c.classList.remove('dragging'); });
+  F.addEventListener('dragover', e => {
+    const r = e.target.closest('.frow[data-k]'); if (!r || r.dataset.k === 'all' || !document.body.classList.contains('dnd')) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    if (over !== r) { clear(); over = r; r.classList.add('drop'); }
+  });
+  F.addEventListener('dragleave', e => { if (over && !over.contains(e.relatedTarget)) clear(); });
+  F.addEventListener('drop', e => {
+    const r = e.target.closest('.frow[data-k]'); if (!r) return; e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain'); clear(); document.body.classList.remove('dnd'); dropNote(id, r.dataset.k);
+  });
 }
 function pickSel(k) {
   if (dirty) commit();
@@ -562,6 +589,7 @@ function noteItems(n, withDelete) {
   return items;
 }
 function bindUI() {
+  bindDrag();
   $('#sideToggle').addEventListener('click', () => setSide($('#app').dataset.side !== 'open'));
   $('#scrim').addEventListener('click', () => setSide(false));
   $('#folders').addEventListener('click', e => {
