@@ -59,7 +59,7 @@ const T = {
     'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
     'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
     'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
-    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'lock.item': 'Lock note…', 'lock.now': 'Lock now', 'lock.remove': 'Remove lock', 'lock.locked': 'Locked note', 'lock.set': 'Set a password for this note', 'lock.ok': 'Lock', 'lock.unlock': 'Unlock', 'lock.short': 'At least 4 characters', 'lock.mismatch': 'Passwords do not match', 'lock.wrong': 'Wrong password', 'lock.done': 'Note locked', 'lock.removed': 'Lock removed', 'lock.title': 'This note is locked', 'lock.hint': 'Enter the password to view it. If you forget it, the note cannot be recovered.', 'lock.pwph': 'Password', 'lock.cancel': 'Cancel', 'lock.again': 'Repeat password', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'sh.item': 'Share link…', 'sh.title': 'Share this note', 'sh.off': 'Not shared', 'sh.view': 'Anyone with the link can view', 'sh.edit': 'Anyone with the link can edit', 'sh.copy': 'Copy link', 'sh.done': 'Done', 'sh.hint': 'Edits by others replace the note, last change wins.', 'lock.item': 'Lock note…', 'lock.now': 'Lock now', 'lock.remove': 'Remove lock', 'lock.locked': 'Locked note', 'lock.set': 'Set a password for this note', 'lock.ok': 'Lock', 'lock.unlock': 'Unlock', 'lock.short': 'At least 4 characters', 'lock.mismatch': 'Passwords do not match', 'lock.wrong': 'Wrong password', 'lock.done': 'Note locked', 'lock.removed': 'Lock removed', 'lock.title': 'This note is locked', 'lock.hint': 'Enter the password to view it. If you forget it, the note cannot be recovered.', 'lock.pwph': 'Password', 'lock.cancel': 'Cancel', 'lock.again': 'Repeat password', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
     emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
@@ -108,7 +108,7 @@ const T = {
     'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
     'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
     'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
-    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'lock.item': 'Κλείδωμα σημείωσης…', 'lock.now': 'Κλείδωμα τώρα', 'lock.remove': 'Αφαίρεση κλειδώματος', 'lock.locked': 'Κλειδωμένη σημείωση', 'lock.set': 'Όρισε κωδικό για αυτή τη σημείωση', 'lock.ok': 'Κλείδωμα', 'lock.unlock': 'Ξεκλείδωμα', 'lock.short': 'Τουλάχιστον 4 χαρακτήρες', 'lock.mismatch': 'Οι κωδικοί δεν ταιριάζουν', 'lock.wrong': 'Λάθος κωδικός', 'lock.done': 'Η σημείωση κλειδώθηκε', 'lock.removed': 'Το κλείδωμα αφαιρέθηκε', 'lock.title': 'Η σημείωση είναι κλειδωμένη', 'lock.hint': 'Γράψε τον κωδικό για να τη δεις. Αν τον ξεχάσεις, η σημείωση δεν ανακτάται.', 'lock.pwph': 'Κωδικός', 'lock.cancel': 'Ακύρωση', 'lock.again': 'Επανάληψη κωδικού', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'sh.item': 'Σύνδεσμος κοινοποίησης…', 'sh.title': 'Κοινοποίηση σημείωσης', 'sh.off': 'Δεν κοινοποιείται', 'sh.view': 'Όποιος έχει τον σύνδεσμο βλέπει', 'sh.edit': 'Όποιος έχει τον σύνδεσμο επεξεργάζεται', 'sh.copy': 'Αντιγραφή συνδέσμου', 'sh.done': 'Τέλος', 'sh.hint': 'Οι αλλαγές άλλων αντικαθιστούν τη σημείωση, νικά η τελευταία.', 'lock.item': 'Κλείδωμα σημείωσης…', 'lock.now': 'Κλείδωμα τώρα', 'lock.remove': 'Αφαίρεση κλειδώματος', 'lock.locked': 'Κλειδωμένη σημείωση', 'lock.set': 'Όρισε κωδικό για αυτή τη σημείωση', 'lock.ok': 'Κλείδωμα', 'lock.unlock': 'Ξεκλείδωμα', 'lock.short': 'Τουλάχιστον 4 χαρακτήρες', 'lock.mismatch': 'Οι κωδικοί δεν ταιριάζουν', 'lock.wrong': 'Λάθος κωδικός', 'lock.done': 'Η σημείωση κλειδώθηκε', 'lock.removed': 'Το κλείδωμα αφαιρέθηκε', 'lock.title': 'Η σημείωση είναι κλειδωμένη', 'lock.hint': 'Γράψε τον κωδικό για να τη δεις. Αν τον ξεχάσεις, η σημείωση δεν ανακτάται.', 'lock.pwph': 'Κωδικός', 'lock.cancel': 'Ακύρωση', 'lock.again': 'Επανάληψη κωδικού', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
     emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
@@ -573,6 +573,29 @@ async function lockNote() {
   const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(pw, salt), U = { pw, key, salt, html: serialize() };
   n.body = await sealNote(U); n.updated = Date.now(); unl.set(n.id, U); commit(); open(n.id); toast(t('lock.done'));
 }
+/* ---------- share by link (view or edit) ---------- */
+async function shareDialog() {
+  const n = get(); if (!n || n.deleted || isLocked(n)) return;
+  if (!user) return toast(t('att.signin'));
+  if (dirty) commit();
+  const d = $('#shDlg'), link = $('#shLink'); let cur_ = null;
+  try { cur_ = ((await api('GET', '/api/shares')).shares || []).find(s => s.noteId === n.id) || null; } catch { return toast(t('err.generic')); }
+  const paint = () => {
+    d.querySelectorAll('[data-sm]').forEach(b => b.classList.toggle('on', (cur_ ? cur_.mode : 'off') === b.dataset.sm));
+    link.value = cur_ ? location.origin + '/s/' + cur_.token : ''; $('#shRow').hidden = !cur_;
+  };
+  const set = async m => {
+    try {
+      if (m === 'off') { await api('DELETE', '/api/notes/' + encodeURIComponent(n.id) + '/share'); cur_ = null; }
+      else { await push(n); const r = await api('PUT', '/api/notes/' + encodeURIComponent(n.id) + '/share', { mode: m }); cur_ = { token: r.token, mode: r.mode }; }
+    } catch { toast(t('err.generic')); }
+    paint();
+  };
+  d.querySelectorAll('[data-sm]').forEach(b => { b.onclick = () => set(b.dataset.sm); });
+  $('#shCopy').onclick = () => { link.select(); (navigator.clipboard ? navigator.clipboard.writeText(link.value) : Promise.reject()).then(() => toast(t('share.copied')), () => document.execCommand('copy')); };
+  $('#shClose').onclick = () => { d.hidden = true; }; d.onkeydown = e => { if (e.key === 'Escape') d.hidden = true; };
+  paint(); d.hidden = false; $('#shClose').focus();
+}
 function relock() { const n = get(); if (!n) return; if (dirty) commit(); unl.delete(n.id); open(n.id); }
 function unlockForever() {
   const n = get(), U = n && unl.get(n.id); if (!U) return;
@@ -703,7 +726,7 @@ function togglePin() { const n = get(); if (!n || n.deleted) return; n.pinned = 
 function noteItems(n, withDelete) {
   if (n.deleted) return [{ label: t('recover'), fn: recover }, { label: t('delete'), danger: true, fn: remove }];
   const items = [], lk = isLocked(n), open_ = lk && unl.has(n.id);
-  if (!lk) items.push({ label: t('lock.item'), fn: lockNote });
+  if (!lk) items.push({ label: t('sh.item'), fn: shareDialog }, { label: t('lock.item'), fn: lockNote });
   else if (open_) items.push({ label: t('lock.now'), fn: relock }, { label: t('lock.remove'), fn: unlockForever });
   if (lk && !open_) { items.push({ label: n.pinned ? t('pin.unpin') : t('pin.pin'), fn: togglePin }); } else {
   if (navigator.share) items.push({ label: t('share.share'), fn: shareNote });
@@ -842,7 +865,7 @@ async function syncNow() {
 }
 function push(n) {
   if (!user || !n) return;
-  api('PUT', '/api/notes/' + encodeURIComponent(n.id), wire(n)).catch(e => {
+  return api('PUT', '/api/notes/' + encodeURIComponent(n.id), wire(n)).catch(e => {
     if (e.status === 401) lostSession(); else if (e.code === 'network') toast(t('offline'));
   });
 }

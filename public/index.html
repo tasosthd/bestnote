@@ -192,6 +192,17 @@
   <div class="pwerr" id="pwErr"></div>
   <div class="pwrow"><button class="btn" id="pwCancel" type="button" data-i18n="lock.cancel"></button><button class="btn primary" id="pwOk" type="button"></button></div>
 </div></div>
+<div class="pwdlg" id="shDlg" hidden role="dialog" aria-modal="true"><div class="pwcard">
+  <h3 data-i18n="sh.title"></h3>
+  <div class="shseg">
+    <button type="button" data-sm="off" data-i18n="sh.off"></button>
+    <button type="button" data-sm="view" data-i18n="sh.view"></button>
+    <button type="button" data-sm="edit" data-i18n="sh.edit"></button>
+  </div>
+  <div class="shrow" id="shRow"><input id="shLink" readonly><button class="btn primary" id="shCopy" type="button" data-i18n="sh.copy"></button></div>
+  <p class="shhint" data-i18n="sh.hint"></p>
+  <div class="pwrow"><button class="btn" id="shClose" type="button" data-i18n="sh.done"></button></div>
+</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
