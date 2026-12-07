@@ -131,6 +131,16 @@ function cleanSettings(s) {
   return out;
 }
 
+function serveFile(req, res, userId, fid, cache) {
+  const dir = path.join(FILES, userId); let meta, buf;
+  try { meta = JSON.parse(fs.readFileSync(path.join(dir, fid + '.json'), 'utf8')); buf = fs.readFileSync(path.join(dir, fid)); } catch { return send(req, res, 404, { error: 'not_found' }); }
+  const inline = /^image\/(jpeg|png|gif|webp)$/.test(meta.type);
+  res.writeHead(200, { ...baseHeaders(req), 'Content-Type': inline ? meta.type : 'application/octet-stream', 'Content-Length': buf.length,
+    'Content-Disposition': (inline ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(meta.name), 'Cache-Control': cache + ', max-age=3600' });
+  res.end(buf);
+}
+const pubGets = A.limiter(400, 60 * 1000), pubPuts = A.limiter(90, 10 * 60 * 1000);
+
 /* ---------------- API ---------------- */
 async function handleApi(req, res, pathname) {
   const m = req.method;
@@ -169,6 +179,21 @@ async function handleApi(req, res, pathname) {
     return send(req, res, 200, { ok: true }, { 'Set-Cookie': cookieHeader(req, '', 0) });
   }
 
+  const pm = pathname.match(/^\/api\/public\/([A-Za-z0-9_-]{20,40})(?:\/files\/([A-Za-z0-9]{8,40}))?$/);
+  if (pm) {   // public link access: no account needed
+    const sh = await store.shareByToken(pm[1]), n = sh && await store.sharedNote(sh);
+    if (!n || String(n.body).startsWith('LOCK1:')) return send(req, res, 404, { error: 'not_found' });
+    if (m === 'GET' && pm[2]) { if (pubGets.hit(ip) > 400 || !String(n.body).includes('data-f="' + pm[2] + '"')) return send(req, res, 404, { error: 'not_found' }); return serveFile(req, res, sh.userId, pm[2], 'public'); }
+    if (m === 'GET') { if (pubGets.hit(ip) > 400) return send(req, res, 429, { error: 'rate_limited' }); return send(req, res, 200, { title: n.title, body: n.body, mode: sh.mode, updated: n.updated }); }
+    if (m === 'PUT' && sh.mode === 'edit') {
+      if (pubPuts.hit(ip) > 90) return send(req, res, 429, { error: 'rate_limited' });
+      const b = await readBody(req), title = String(b.title ?? '').slice(0, 200), body = String(b.body ?? '').slice(0, 300000);
+      if (body && !body.startsWith('<!--h-->')) return send(req, res, 400, { error: 'invalid' });
+      await store.editShared(sh, title, body); return send(req, res, 200, { ok: true });
+    }
+    return send(req, res, 405, { error: 'method' });
+  }
+
   const a = await auth(req);
   if (!a) return send(req, res, 401, { error: 'unauthorized' });
   const uid = a.user.id;
@@ -193,13 +218,19 @@ async function handleApi(req, res, pathname) {
     return send(req, res, 200, { id, name, type, size: buf.length });
   }
   const fm = pathname.match(/^\/api\/files\/([A-Za-z0-9]{8,40})$/);
-  if (fm && m === 'GET') {
-    const dir = path.join(FILES, uid); let meta, buf;
-    try { meta = JSON.parse(fs.readFileSync(path.join(dir, fm[1] + '.json'), 'utf8')); buf = fs.readFileSync(path.join(dir, fm[1])); } catch { return send(req, res, 404, { error: 'not_found' }); }
-    const inline = /^image\/(jpeg|png|gif|webp)$/.test(meta.type);
-    res.writeHead(200, { ...baseHeaders(req), 'Content-Type': inline ? meta.type : 'application/octet-stream', 'Content-Length': buf.length,
-      'Content-Disposition': (inline ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(meta.name), 'Cache-Control': 'private, max-age=31536000, immutable' });
-    return res.end(buf);
+  if (fm && m === 'GET') return serveFile(req, res, uid, fm[1], 'private');
+
+  if (pathname === '/api/shares' && m === 'GET') return send(req, res, 200, { shares: await store.listShares(uid) });
+  const sm = pathname.match(/^\/api\/notes\/([^/]+)\/share$/);
+  if (sm && (m === 'PUT' || m === 'DELETE')) {
+    const id = decodeURIComponent(sm[1]); if (!ID_RE.test(id)) return send(req, res, 400, { error: 'invalid' });
+    if (m === 'DELETE') { await store.delShare(uid, id); return send(req, res, 200, { ok: true }); }
+    const b = await readBody(req), mode = b.mode === 'edit' ? 'edit' : 'view';
+    const n = (await store.listNotes(uid)).find(x => x.id === id);
+    if (!n || n.deleted) return send(req, res, 404, { error: 'not_found' });
+    if (String(n.body).startsWith('LOCK1:')) return send(req, res, 400, { error: 'locked' });
+    const sh = await store.setShare(uid, id, mode, require('crypto').randomBytes(18).toString('base64url'));
+    return send(req, res, 200, { token: sh.token, mode: sh.mode });
   }
 
   if (pathname === '/api/notes' && m === 'GET') return send(req, res, 200, { notes: await store.listNotes(uid) });
@@ -271,6 +302,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if (/^\/s\/[A-Za-z0-9_-]{20,40}$/.test(pathname)) return serveStatic(req, res, '/share.html');
   serveStatic(req, res, pathname);
 });
 
