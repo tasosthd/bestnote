@@ -395,3 +395,7 @@ html:not([data-theme=dark]) .ed-bar .icon,html:not([data-theme=dark]) .ed-bar .f
 html:not([data-theme=dark]) .ed-bar .icon:hover,html:not([data-theme=dark]) .ed-bar .fb:hover{background:#f0f0f3;color:#d4a300}
 html:not([data-theme=dark]) .frow svg,html:not([data-theme=dark]) .side-foot .newf{color:#d4a300}
 html:not([data-theme=dark]) .ed-bar{border-bottom-color:#e5e5ea}
+
+/* Apple-style: arrow cursor on notes, folders and toolbar (no pointing hand) */
+button,.card,.frow,.fmore,.fb,.icon,.grp,.rt a.att,.shseg button{cursor:default}
+.sidergrip{cursor:col-resize}
