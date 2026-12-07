@@ -15,7 +15,7 @@ const FONTS = {
   rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif'
 };
 const ACCENTS = ['#ebb800', '#f97316', '#ef4444', '#ec4899', '#8b5cf6', '#10b981', '#0ea5e9', '#3a3a3c'];
-const OLD_ACCENTS = ['#6366f1', '#111827', '#f5b301'];   // retired defaults (indigo / navy)
+const OLD_ACCENTS = ['#6366f1', '#111827', '#f5b301', '#f59e0b', '#f59f0a', '#fbbf24', '#eab308'];   // retired defaults (indigo / navy)
 
 const T = {
   en: {
