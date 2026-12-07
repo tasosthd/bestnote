@@ -160,3 +160,49 @@ input[type=color]{width:2.4rem;height:1.9rem;border:1px solid var(--border);padd
 .err{min-height:1.2em;color:#ef4444;font-size:.85rem;margin:-.2rem 0}
 .link{color:var(--muted);font-size:.85rem;text-align:center;padding:.2rem;text-decoration:underline;text-underline-offset:3px}
 .link:hover{color:var(--text)}
+
+/* rich text editor */
+.ed{position:relative}
+.fmt{display:flex;align-items:center;gap:.15rem;padding:.3rem var(--pad);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);flex:none}
+.fmt::-webkit-scrollbar{display:none}
+.fb{flex:none;min-width:2.1rem;height:2.1rem;padding:0 .5rem;display:grid;place-items:center;border-radius:calc(var(--radius)*.55);color:var(--muted);font-size:.95rem;transition:background .15s,color .15s}
+.fb svg{width:1.2rem;height:1.2rem}
+.fb:hover{background:var(--surface2);color:var(--text)}
+.fb.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.fb.aa{font-weight:600;color:var(--accent)}
+.fsep{width:1px;height:1.2rem;background:var(--border);margin:0 .3rem;flex:none}
+.menu{position:absolute;z-index:30;display:flex;flex-direction:column;min-width:11.5rem;padding:.3rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.menu button{text-align:left;padding:.45rem .7rem;border-radius:calc(var(--radius)*.55);color:var(--text)}
+.menu button:hover{background:var(--surface2)}
+.menu .m-title{font-size:1.4rem;font-weight:700;line-height:1.2}
+.menu .m-head{font-size:1.15rem;font-weight:700}
+.menu .m-sub{font-size:1rem;font-weight:700}
+.menu .m-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.ed-body.rt{overflow:auto;cursor:text;word-break:break-word;-webkit-user-select:text;user-select:text}
+.rt:empty::before{content:attr(data-ph);color:var(--muted);opacity:.7;pointer-events:none}
+.rt p,.rt div{margin:0;min-height:1em}
+.rt h1{font-size:1.6rem;line-height:1.25;margin:.2rem 0}
+.rt h2{font-size:1.3rem;line-height:1.3;margin:.2rem 0}
+.rt h3{font-size:1.1rem;line-height:1.35;margin:.2rem 0}
+.rt pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:calc(var(--radius)*.5);padding:.5rem .7rem;margin:.3rem 0;white-space:pre-wrap}
+.rt ul,.rt ol{margin:.2rem 0;padding-left:1.6rem}
+.rt ul[data-check]{list-style:none;padding-left:0}
+.rt ul[data-check]>li{position:relative;padding-left:1.9rem;min-height:1.4em}
+.rt ul[data-check]>li::before{content:"";position:absolute;left:.1rem;top:calc(.5em*var(--lh) - .55rem);width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,border-color .15s}
+.rt ul[data-check]>li[data-done="1"]{color:var(--muted)}
+.rt ul[data-check]>li[data-done="1"]::before{content:"\2713";background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* Apple Notes style list: no color stripe, bold title, date + snippet, solid highlight */
+.list{gap:0;padding:0 .5rem .5rem}
+.card{background:none;border:0;border-radius:calc(var(--radius)*.8);box-shadow:none;padding:.6rem .8rem;gap:.1rem}
+.card::after{content:"";position:absolute;left:.8rem;right:.8rem;bottom:0;height:1px;background:var(--border)}
+.card:has(+ .card.on)::after,.card.on::after,.card:last-child::after{display:none}
+.card:hover{background:var(--surface2);border:0}
+.card.on,.card.on:hover{background:var(--accent);color:var(--on-accent);border:0;box-shadow:none}
+.card.on .cs,.card.on .cd{color:inherit;opacity:.9}
+.card.on .pn svg{color:inherit}
+.cs .cd{display:inline;font-size:inherit;font-weight:600;color:var(--text);margin-right:.5rem}
+[data-layout=grid] .list{gap:var(--gap);padding:0 var(--pad) var(--pad)}
+[data-layout=grid] .card{background:var(--surface);border:1px solid var(--border)}
+[data-layout=grid] .card::after{display:none}
+[data-layout=grid] .card.on{background:var(--accent);border-color:var(--accent)}

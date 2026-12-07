@@ -54,6 +54,9 @@ const T = {
     'acct.signin': 'Sign in / Sign up', 'acct.logout': 'Log out', 'acct.delete': 'Delete account',
     'acct.delete.confirm': 'Permanently delete your account and ALL your notes?', 'acct.delete.pw': 'Enter your password to confirm:',
     offline: 'Offline. Will sync when you are back.', welcomeBack: 'Welcome, {name}',
+    'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
+    'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
+    'fmt.title': 'Title', 'fmt.heading': 'Heading', 'fmt.sub': 'Subheading', 'fmt.body': 'Body', 'fmt.mono': 'Monospaced',
     'welcome.title': 'Welcome to Notes',
     'welcome.body': 'Fast. Private. Yours.\n\n• Pin, color-label and search notes\n• Settings → language, autosave, backups\n• Appearance → theme, accent, fonts, layout\n\nDelete this note and start writing.'
   },
@@ -94,6 +97,9 @@ const T = {
     'acct.signin': 'Σύνδεση / Εγγραφή', 'acct.logout': 'Αποσύνδεση', 'acct.delete': 'Διαγραφή λογαριασμού',
     'acct.delete.confirm': 'Οριστική διαγραφή του λογαριασμού και ΟΛΩΝ των σημειώσεων;', 'acct.delete.pw': 'Γράψε τον κωδικό σου για επιβεβαίωση:',
     offline: 'Εκτός σύνδεσης. Θα συγχρονιστεί όταν επανέλθεις.', welcomeBack: 'Καλώς ήρθες, {name}',
+    'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
+    'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
+    'fmt.title': 'Τίτλος', 'fmt.heading': 'Επικεφαλίδα', 'fmt.sub': 'Υποεπικεφαλίδα', 'fmt.body': 'Κείμενο', 'fmt.mono': 'Μονόσπαστη',
     'welcome.title': 'Καλώς ήρθες στις Σημειώσεις',
     'welcome.body': 'Γρήγορες. Ιδιωτικές. Δικές σου.\n\n• Καρφίτσωσε, χρωμάτισε και ψάξε σημειώσεις\n• Ρυθμίσεις → γλώσσα, αυτόματη αποθήκευση, backup\n• Εμφάνιση → θέμα, χρώμα, γραμματοσειρά, διάταξη\n\nΣβήσε αυτή τη σημείωση και ξεκίνα να γράφεις.'
   }
@@ -136,7 +142,7 @@ function apply() {
   st.setProperty('--font', FONTS[S.font] || FONTS.system);
   st.setProperty('--fs', S.fontSize + 'px'); st.setProperty('--lh', S.lineHeight); st.setProperty('--radius', S.radius + 'px');
   const mc = $('meta[name=theme-color]'); if (mc) mc.content = dark ? '#0b0d10' : '#ffffff';
-  $('#body').spellcheck = !!S.spellcheck;
+  ed.spellcheck = !!S.spellcheck; ed.dataset.ph = t('bodyPh');
   $('#saveBtn').hidden = !!S.autosave;
   $$('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   $$('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
@@ -174,6 +180,129 @@ function bind() {
   });
 }
 
+/* ---------- rich text ---------- */
+const ed = $('#body');
+const MARK = '<!--h-->';   // body starting with this marker is HTML; anything else is legacy plain text
+const ALLOWED = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'H1', 'H2', 'H3', 'UL', 'OL', 'LI', 'PRE', 'CODE']);
+const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT', 'SVG', 'MATH', 'TITLE', 'HEAD', 'LINK', 'META']);
+const textCache = new Map();
+
+// Whitelist sanitizer: unknown tags are unwrapped, all attributes dropped except checklist state.
+function cleanHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');   // inert: nothing runs
+  const out = document.createElement('div');
+  (function walk(src, dst) {
+    for (const n of src.childNodes) {
+      if (n.nodeType === 3) {
+        if (/^\s*$/.test(n.nodeValue) && n.nodeValue.includes('\n')) continue;
+        dst.appendChild(document.createTextNode(n.nodeValue));
+      } else if (n.nodeType === 1) {
+        const tag = n.tagName;
+        if (DROP.has(tag.toUpperCase())) continue;
+        if (ALLOWED.has(tag)) {
+          const el = document.createElement(tag.toLowerCase());
+          if (tag === 'UL' && n.getAttribute('data-check') === '1') el.setAttribute('data-check', '1');
+          if (tag === 'LI' && n.parentNode && n.parentNode.tagName === 'UL' && n.parentNode.getAttribute('data-check') === '1')
+            el.setAttribute('data-done', n.getAttribute('data-done') === '1' ? '1' : '0');
+          walk(n, el); dst.appendChild(el);
+        } else walk(n, dst);
+      }
+    }
+  })(doc.body, out);
+  return out.innerHTML;
+}
+const toHtml = body => !body ? '' : body.startsWith(MARK) ? cleanHtml(body.slice(MARK.length))
+  : body.split('\n').map(l => '<p>' + (esc(l) || '<br>') + '</p>').join('');
+function toText(body) {
+  if (!body) return '';
+  let v = textCache.get(body); if (v !== undefined) return v;
+  if (body.startsWith(MARK)) {
+    const html = body.slice(MARK.length).replace(/<\/?(p|div|li|ul|ol|h[1-3]|pre)\b[^>]*>|<br\s*\/?>/gi, ' ');
+    v = new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+  } else v = body;
+  if (textCache.size > 500) textCache.clear();
+  textCache.set(body, v); return v;
+}
+const setEditor = body => { ed.innerHTML = toHtml(body); ed.scrollTop = 0; };
+const serialize = () => (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3')) ? '' : MARK + ed.innerHTML;
+
+function selNode(tag) {
+  const s = getSelection(); let n = s.rangeCount ? s.anchorNode : null;
+  while (n && n !== ed) { if (n.nodeType === 1 && n.tagName === tag) return n; n = n.parentNode; }
+  return null;
+}
+const inCheckUl = () => { const u = selNode('UL'); return u && u.dataset.check === '1' ? u : null; };
+const markItems = ul => ul.querySelectorAll(':scope > li').forEach(li => { if (!li.dataset.done) li.dataset.done = '0'; });
+
+function cmd(c, v) { ed.focus(); document.execCommand(c, false, v); edit(); updateFmt(); }
+function toggleCheck() {
+  ed.focus();
+  const ul = selNode('UL');
+  if (ul && ul.dataset.check === '1') document.execCommand('insertUnorderedList');   // back to normal text
+  else if (ul) { ul.dataset.check = '1'; markItems(ul); }                             // bullets -> checklist
+  else { document.execCommand('insertUnorderedList'); const nu = selNode('UL'); if (nu) { nu.dataset.check = '1'; markItems(nu); } }
+  edit(); updateFmt();
+}
+function updateFmt() {
+  if (document.activeElement !== ed) return;
+  const q = c => { try { return document.queryCommandState(c); } catch { return false; } };
+  $$('#fmt [data-cmd]').forEach(b => {
+    const c = b.dataset.cmd; let on = false;
+    if (['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList'].includes(c)) on = q(c);
+    if (c === 'insertUnorderedList' && inCheckUl()) on = false;
+    if (c === 'check') on = !!inCheckUl();
+    b.classList.toggle('on', on);
+  });
+}
+function toggleMenu(btn) {
+  const m = $('#fmtMenu');
+  if (!m.hidden) { m.hidden = true; return; }
+  const br = btn.getBoundingClientRect(), er = $('#ed').getBoundingClientRect();
+  m.style.left = Math.max(4, br.left - er.left) + 'px'; m.style.top = (br.bottom - er.top + 4) + 'px'; m.hidden = false;
+}
+function bindEditor() {
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
+  ed.addEventListener('input', e => {
+    if (e.inputType === 'insertParagraph') { const li = selNode('LI'); if (li && li.parentNode.dataset.check === '1') li.dataset.done = '0'; }
+    if (!ed.textContent.trim() && !ed.querySelector('ul,ol,pre,h1,h2,h3') && ed.innerHTML) ed.innerHTML = '';
+    edit(); updateFmt();
+  });
+  ed.addEventListener('paste', e => {
+    e.preventDefault(); const cd = e.clipboardData; if (!cd) return;
+    const html = cd.getData('text/html');
+    if (html) document.execCommand('insertHTML', false, cleanHtml(html));
+    else document.execCommand('insertText', false, cd.getData('text/plain'));
+  });
+  ed.addEventListener('drop', e => {
+    e.preventDefault(); const tx = e.dataTransfer && e.dataTransfer.getData('text/plain');
+    if (tx) document.execCommand('insertText', false, tx);
+  });
+  ed.addEventListener('mousedown', e => {   // tap the circle to tick a checklist item
+    const li = e.target; if (!li || li.tagName !== 'LI' || !li.parentNode || li.parentNode.dataset.check !== '1') return;
+    if (e.clientX - li.getBoundingClientRect().left < parseFloat(getComputedStyle(li).paddingLeft)) {
+      e.preventDefault(); li.dataset.done = li.dataset.done === '1' ? '0' : '1'; edit();
+    }
+  });
+  ed.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); toggleCheck(); }
+  });
+  $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
+  const bar = e => {
+    const b = e.target.closest('[data-cmd]'); if (!b) return;
+    const c = b.dataset.cmd;
+    if (c === 'menu') return toggleMenu(b);
+    if (c === 'check') return toggleCheck();
+    if (c === 'block') { $('#fmtMenu').hidden = true; return cmd('formatBlock', '<' + b.dataset.v + '>'); }
+    cmd(c);
+  };
+  ['#fmt', '#fmtMenu'].forEach(s => {
+    $(s).addEventListener('mousedown', e => e.preventDefault());   // keep editor focus + selection
+    $(s).addEventListener('click', bar);
+  });
+  document.addEventListener('mousedown', e => { if (!e.target.closest('#fmtMenu') && !e.target.closest('[data-cmd=menu]')) $('#fmtMenu').hidden = true; });
+  document.addEventListener('selectionchange', updateFmt);
+}
+
 /* ---------- notes ---------- */
 function fmt(ts) {
   const d = new Date(ts), loc = S.lang === 'el' ? 'el-GR' : 'en-GB';
@@ -184,7 +313,7 @@ function fmt(ts) {
 function sorted() {
   const f = q.trim().toLowerCase();
   const key = S.sort === 'created' ? 'created' : 'updated';
-  return notes.filter(n => !f || (n.title + ' ' + n.body).toLowerCase().includes(f))
+  return notes.filter(n => !f || (n.title + ' ' + toText(n.body)).toLowerCase().includes(f))
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
       (S.sort === 'title' ? (a.title || '').localeCompare(b.title || '') : b[key] - a[key]));
 }
@@ -193,23 +322,21 @@ const PIN = '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-
 function renderList() {
   const a = sorted(), el = $('#list');
   if (!a.length) { el.innerHTML = `<div class="none">${esc(q ? t('noResults') : t('emptyList'))}</div>`; return; }
-  el.innerHTML = a.map(n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" data-c="${n.color || 0}">
+  el.innerHTML = a.map(n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}">
     <span class="ct">${n.pinned ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
-    <span class="cs">${esc((n.body || '').replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
-    <span class="cd">${fmt(n.updated)}</span></button>`).join('');
+    <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span></button>`).join('');
 }
 
 function paintFoot() {
   const n = get(), f = $('#foot');
   if (!n || !S.wordCount) { f.hidden = true; return; }
   f.hidden = false;
-  const w = n.body.trim() ? n.body.trim().split(/\s+/).length : 0;
-  f.textContent = `${w} ${t('words')} · ${n.body.length} ${t('chars')}`;
+  const tx = toText(n.body).trim(), w = tx ? tx.split(/\s+/).length : 0;
+  f.textContent = `${w} ${t('words')} · ${tx.length} ${t('chars')}`;
 }
 function paintEditor() {
   const n = get(); if (!n) return;
   $('#pinBtn').classList.toggle('on', !!n.pinned);
-  $('#dots').innerHTML = [0, 1, 2, 3, 4, 5].map(c => `<button class="dot${(n.color || 0) === c ? ' on' : ''}" data-c="${c}" aria-label="Color ${c}"></button>`).join('');
   paintFoot();
 }
 function setStatus(saved) {
@@ -220,7 +347,7 @@ function open(id) {
   const n = notes.find(x => x.id === id); if (!n) return;
   cur = id; dirty = false;
   $('#edEmpty').hidden = true; $('#ed').hidden = false;
-  $('#title').value = n.title; $('#body').value = n.body;
+  $('#title').value = n.title; setEditor(n.body);
   paintEditor(); setStatus(true); renderList();
   $('#app').dataset.pane = 'editor';
 }
@@ -234,7 +361,7 @@ function create() {
 }
 function edit() {
   const n = get(); if (!n) return;
-  n.title = $('#title').value; n.body = $('#body').value; n.updated = Date.now();
+  n.title = $('#title').value; n.body = serialize(); n.updated = Date.now();
   dirty = true; setStatus(false); paintFoot();
   clearTimeout(saveT); if (S.autosave) saveT = setTimeout(commit, 350);
 }
@@ -407,15 +534,11 @@ function init() {
   $('#search').addEventListener('input', e => { q = e.target.value; renderList(); });
   $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) { if (dirty) commit(); open(c.dataset.id); } });
   $('#title').addEventListener('input', edit);
-  $('#body').addEventListener('input', edit);
+  bindEditor();
   $('#saveBtn').addEventListener('click', () => { commit(); toast(t('saved')); });
   $('#backBtn').addEventListener('click', () => { if (dirty) commit(); closeEditor(); });
   $('#pinBtn').addEventListener('click', () => { const n = get(); if (!n) return; n.pinned = !n.pinned; commit(); paintEditor(); });
   $('#delBtn').addEventListener('click', remove);
-  $('#dots').addEventListener('click', e => {
-    const b = e.target.closest('.dot'); const n = get(); if (!b || !n) return;
-    n.color = +b.dataset.c; commit(); paintEditor();
-  });
   $('#exportBtn').addEventListener('click', exportData);
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importData(f); e.target.value = ''; });

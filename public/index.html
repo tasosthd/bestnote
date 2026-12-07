@@ -34,7 +34,6 @@
         <div class="ed" id="ed" hidden>
           <div class="ed-bar">
             <button class="icon back" id="backBtn" data-i18n-title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-            <div class="dots" id="dots"></div>
             <span class="sp"></span>
             <span class="status" id="status"></span>
             <button class="btn" id="saveBtn" hidden data-i18n="save"></button>
@@ -42,7 +41,25 @@
             <button class="icon danger" id="delBtn" data-i18n-title="delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
           </div>
           <input id="title" class="ed-title" maxlength="200" autocomplete="off" data-i18n-ph="titlePh">
-          <textarea id="body" class="ed-body" data-i18n-ph="bodyPh"></textarea>
+          <div class="fmt" id="fmt" role="toolbar">
+            <button type="button" class="fb aa" data-cmd="menu" data-i18n-title="fmt.format">Aa</button>
+            <button type="button" class="fb" data-cmd="bold" data-i18n-title="fmt.bold"><b>B</b></button>
+            <button type="button" class="fb" data-cmd="italic" data-i18n-title="fmt.italic"><i>I</i></button>
+            <button type="button" class="fb" data-cmd="underline" data-i18n-title="fmt.underline"><u>U</u></button>
+            <button type="button" class="fb" data-cmd="strikeThrough" data-i18n-title="fmt.strike"><s>S</s></button>
+            <span class="fsep"></span>
+            <button type="button" class="fb" data-cmd="insertUnorderedList" data-i18n-title="fmt.bullets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg></button>
+            <button type="button" class="fb" data-cmd="insertOrderedList" data-i18n-title="fmt.numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10M4 4.5l1.5-1V8M3.5 13.5c0-1.2 2.5-1.2 2.5 0 0 1-2.5 2-2.5 3H6"/></svg></button>
+            <button type="button" class="fb" data-cmd="check" data-i18n-title="fmt.check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="7" r="2.5"/><path d="M4.6 7l.8.9 1.5-1.7M11 7h9M11 17h9"/><circle cx="5.5" cy="17" r="2.5"/></svg></button>
+          </div>
+          <div class="menu" id="fmtMenu" hidden>
+            <button type="button" data-cmd="block" data-v="h1" class="m-title" data-i18n="fmt.title"></button>
+            <button type="button" data-cmd="block" data-v="h2" class="m-head" data-i18n="fmt.heading"></button>
+            <button type="button" data-cmd="block" data-v="h3" class="m-sub" data-i18n="fmt.sub"></button>
+            <button type="button" data-cmd="block" data-v="p" data-i18n="fmt.body"></button>
+            <button type="button" data-cmd="block" data-v="pre" class="m-mono" data-i18n="fmt.mono"></button>
+          </div>
+          <div id="body" class="ed-body rt" contenteditable="true" role="textbox" aria-multiline="true"></div>
           <div class="ed-foot" id="foot"></div>
         </div>
       </div>
