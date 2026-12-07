@@ -1,71 +1,239 @@
 'use strict';
-// Zero-dependency static server. Railway sets PORT automatically.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { createStore } = require('./lib/db');
+const A = require('./lib/auth');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = path.join(__dirname, 'public');
+const MAX_BODY = 4 * 1024 * 1024;
+const MAX_NOTES = 5000;
+const SESSION_MS = 30 * 24 * 3600 * 1000;
+const COOKIE = 'sid';
+
 const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-  '.txt': 'text/plain; charset=utf-8'
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8'
 };
 
-const server = http.createServer((req, res) => {
-  const headers = {
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'same-origin',
-    'X-Frame-Options': 'SAMEORIGIN'
+const store = createStore();
+const loginFails = A.limiter(10, 15 * 60 * 1000);   // per ip+email
+const ipFails = A.limiter(40, 15 * 60 * 1000);      // per ip
+const signups = A.limiter(10, 60 * 60 * 1000);      // per ip
+const DUMMY = A.hashPassword('dummy-password-for-timing'); // equalises timing for unknown emails
+
+/* ---------------- helpers ---------------- */
+// Railway's proxy appends the real client IP; take the last hop so clients can't spoof the first.
+const clientIp = req => {
+  const x = String(req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  return x.length ? x[x.length - 1] : req.socket.remoteAddress || 'unknown';
+};
+const isSecure = req => req.headers['x-forwarded-proto'] === 'https' || !!req.socket.encrypted;
+
+function baseHeaders(req) {
+  const h = {
+    'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN',
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
   };
+  if (isSecure(req)) h['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+  return h;
+}
+function send(req, res, status, obj, extra) {
+  res.writeHead(status, { ...baseHeaders(req), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => {
+      size += c.length;
+      if (size > MAX_BODY) { reject(Object.assign(new Error('too_large'), { status: 413 })); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      if (!size) return resolve({});
+      try { const v = JSON.parse(Buffer.concat(chunks).toString('utf8')); resolve(v && typeof v === 'object' ? v : {}); }
+      catch { reject(Object.assign(new Error('invalid'), { status: 400 })); }
+    });
+    req.on('error', reject);
+  });
+}
+const getCookie = (req, name) => {
+  for (const p of String(req.headers.cookie || '').split(';')) {
+    const i = p.indexOf('='); if (i > 0 && p.slice(0, i).trim() === name) return decodeURIComponent(p.slice(i + 1).trim());
+  }
+  return null;
+};
+const cookieHeader = (req, value, maxAge) =>
+  `${COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${isSecure(req) ? '; Secure' : ''}`;
 
-  let pathname;
-  try {
-    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  } catch {
-    res.writeHead(400, headers);
-    return res.end('Bad request');
+async function startSession(req, userId) {
+  const token = A.newToken();
+  await store.addSession(A.hashToken(token), userId, Date.now() + SESSION_MS);
+  return { 'Set-Cookie': cookieHeader(req, token, SESSION_MS / 1000) };
+}
+async function auth(req) {
+  const token = getCookie(req, COOKIE); if (!token) return null;
+  const hash = A.hashToken(token);
+  const s = await store.getSession(hash);
+  if (!s) return null;
+  if (s.expires < Date.now()) { await store.delSession(hash); return null; }
+  const user = await store.userById(s.userId);
+  return user ? { user, hash } : null;
+}
+const pub = u => ({ id: u.id, email: u.email, name: u.name, settings: u.settings || {} });
+
+function normEmail(e) {
+  if (typeof e !== 'string') return null;
+  e = e.trim().toLowerCase();
+  return e.length <= 254 && /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null;
+}
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+function cleanNote(x) {
+  if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !ID_RE.test(x.id)) return null;
+  const now = Date.now(), ts = v => (Number.isFinite(+v) && +v > 0 ? Math.min(Math.floor(+v), now + 86400000) : now);
+  return {
+    id: x.id, title: String(x.title ?? '').slice(0, 200), body: String(x.body ?? '').slice(0, 100000),
+    color: Math.min(5, Math.max(0, Math.floor(+x.color) || 0)), pinned: !!x.pinned, created: ts(x.created), updated: ts(x.updated)
+  };
+}
+function cleanSettings(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  const out = {}; const keys = Object.keys(s);
+  if (keys.length > 40) return null;
+  for (const k of keys) {
+    const v = s[k];
+    if (!/^[A-Za-z0-9_]{1,40}$/.test(k)) continue;
+    if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 64)) out[k] = v;
+  }
+  return out;
+}
+
+/* ---------------- API ---------------- */
+async function handleApi(req, res, pathname) {
+  const m = req.method;
+  if (m !== 'GET' && m !== 'HEAD') {
+    const o = req.headers.origin;
+    if (o) { let h; try { h = new URL(o).host; } catch {} if (h !== req.headers.host) return send(req, res, 403, { error: 'forbidden' }); }
+  }
+  const ip = clientIp(req);
+
+  if (pathname === '/api/signup' && m === 'POST') {
+    const b = await readBody(req);
+    if (signups.hit(ip) > 10) return send(req, res, 429, { error: 'rate_limited' });
+    const email = normEmail(b.email); if (!email) return send(req, res, 400, { error: 'invalid_email' });
+    const pw = typeof b.password === 'string' ? b.password : '';
+    if (pw.length < 8 || pw.length > 200) return send(req, res, 400, { error: 'weak_password' });
+    const name = String(b.name || '').trim().slice(0, 60) || email.split('@')[0];
+    const user = { id: A.uid(), email, name, passHash: await A.hashPassword(pw), created: Date.now() };
+    try { await store.createUser(user); } catch (e) { if (e.message === 'email_taken') return send(req, res, 409, { error: 'email_taken' }); throw e; }
+    return send(req, res, 201, { user: pub({ ...user, settings: {} }) }, await startSession(req, user.id));
   }
 
-  if (pathname === '/healthz') {
-    res.writeHead(200, { ...headers, 'Content-Type': 'text/plain' });
-    return res.end('ok');
+  if (pathname === '/api/login' && m === 'POST') {
+    const b = await readBody(req);
+    const email = normEmail(b.email) || '', key = ip + '|' + email;
+    if (loginFails.blocked(key) || ipFails.blocked(ip)) return send(req, res, 429, { error: 'rate_limited' });
+    const pw = typeof b.password === 'string' && b.password.length <= 200 ? b.password : '';
+    const u = email ? await store.userByEmail(email) : null;
+    const ok = await A.verifyPassword(pw, u ? u.passHash : await DUMMY);
+    if (!u || !ok) { loginFails.hit(key); ipFails.hit(ip); return send(req, res, 401, { error: 'bad_credentials' }); }
+    loginFails.clear(key);
+    return send(req, res, 200, { user: pub(u) }, await startSession(req, u.id));
   }
 
+  if (pathname === '/api/logout' && m === 'POST') {
+    const token = getCookie(req, COOKIE); if (token) await store.delSession(A.hashToken(token));
+    return send(req, res, 200, { ok: true }, { 'Set-Cookie': cookieHeader(req, '', 0) });
+  }
+
+  const a = await auth(req);
+  if (!a) return send(req, res, 401, { error: 'unauthorized' });
+  const uid = a.user.id;
+
+  if (pathname === '/api/me' && m === 'GET') return send(req, res, 200, { user: pub(a.user) });
+
+  if (pathname === '/api/settings' && m === 'PUT') {
+    const s = cleanSettings(await readBody(req)); if (!s) return send(req, res, 400, { error: 'invalid' });
+    await store.setSettings(uid, s); return send(req, res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/notes' && m === 'GET') return send(req, res, 200, { notes: await store.listNotes(uid) });
+
+  if (pathname === '/api/sync' && m === 'POST') {
+    const b = await readBody(req);
+    const rawNotes = Array.isArray(b.notes) ? b.notes : [], rawDel = Array.isArray(b.deleted) ? b.deleted : [];
+    if (rawNotes.length > MAX_NOTES || rawDel.length > MAX_NOTES) return send(req, res, 413, { error: 'too_large' });
+    const del = rawDel.filter(x => typeof x === 'string' && ID_RE.test(x));
+    const delSet = new Set(del);
+    const list = rawNotes.map(cleanNote).filter(n => n && !delSet.has(n.id));
+    await store.applySync(uid, list, del);
+    return send(req, res, 200, { notes: await store.listNotes(uid) });
+  }
+
+  const nm = pathname.match(/^\/api\/notes\/([^/]+)$/);
+  if (nm && (m === 'PUT' || m === 'DELETE')) {
+    const id = decodeURIComponent(nm[1]); if (!ID_RE.test(id)) return send(req, res, 400, { error: 'invalid' });
+    if (m === 'DELETE') { await store.deleteNote(uid, id); return send(req, res, 200, { ok: true }); }
+    const n = cleanNote({ ...(await readBody(req)), id }); if (!n) return send(req, res, 400, { error: 'invalid' });
+    if ((await store.countNotes(uid)) >= MAX_NOTES) return send(req, res, 413, { error: 'too_large' });
+    await store.upsertNote(uid, n); return send(req, res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/account' && m === 'DELETE') {
+    const b = await readBody(req);
+    if (loginFails.blocked(uid)) return send(req, res, 429, { error: 'rate_limited' });
+    const ok = typeof b.password === 'string' && b.password.length <= 200 && await A.verifyPassword(b.password, a.user.passHash);
+    if (!ok) { loginFails.hit(uid); return send(req, res, 401, { error: 'bad_credentials' }); }
+    await store.deleteUser(uid);
+    return send(req, res, 200, { ok: true }, { 'Set-Cookie': cookieHeader(req, '', 0) });
+  }
+
+  return send(req, res, 404, { error: 'not_found' });
+}
+
+/* ---------------- static ---------------- */
+function serveStatic(req, res, pathname) {
+  const headers = baseHeaders(req);
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = path.normalize(path.join(ROOT, pathname));
-  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
-    res.writeHead(403, headers);
-    return res.end('Forbidden');
-  }
-
-  const send = (f, status) => {
-    fs.readFile(f, (err, data) => {
-      if (err) {
-        res.writeHead(404, { ...headers, 'Content-Type': 'text/plain' });
-        return res.end('Not found');
-      }
-      const ext = path.extname(f).toLowerCase();
-      res.writeHead(status, {
-        ...headers,
-        'Content-Type': MIME[ext] || 'application/octet-stream',
-        'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600'
-      });
-      res.end(req.method === 'HEAD' ? undefined : data);
-    });
-  };
-
-  fs.stat(file, (err, st) => {
-    if (!err && st.isFile()) return send(file, 200);
-    // SPA-style fallback for extension-less routes
-    if (!path.extname(pathname)) return send(path.join(ROOT, 'index.html'), 200);
-    send(file, 404);
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403, headers); return res.end('Forbidden'); }
+  const out = (f, status) => fs.readFile(f, (err, data) => {
+    if (err) { res.writeHead(404, { ...headers, 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+    const ext = path.extname(f).toLowerCase();
+    res.writeHead(status, { ...headers, 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'no-cache, max-age=0, must-revalidate' });
+    res.end(req.method === 'HEAD' ? undefined : data);
   });
+  fs.stat(file, (err, st) => {
+    if (!err && st.isFile()) return out(file, 200);
+    if (!path.extname(pathname)) return out(path.join(ROOT, 'index.html'), 200);
+    out(file, 404);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+  catch { res.writeHead(400); return res.end('Bad request'); }
+
+  if (pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  if (pathname.startsWith('/api/')) {
+    try { await handleApi(req, res, pathname); }
+    catch (e) {
+      if (e.status) return send(req, res, e.status, { error: e.message });
+      console.error('[api]', e); if (!res.headersSent) send(req, res, 500, { error: 'server' });
+    }
+    return;
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  serveStatic(req, res, pathname);
 });
 
-server.listen(PORT, '0.0.0.0', () => console.log('Notes running on port ' + PORT));
+(async () => {
+  await store.init();
+  setInterval(() => store.purgeSessions().catch(() => {}), 3600 * 1000).unref();
+  server.listen(PORT, '0.0.0.0', () => console.log(`Notes running on port ${PORT} (db: ${store.kind})`));
+})().catch(e => { console.error('Startup failed:', e); process.exit(1); });
+
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(() => store.close().finally(() => process.exit(0))); setTimeout(() => process.exit(0), 5000).unref(); });

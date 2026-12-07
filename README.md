@@ -1,32 +1,38 @@
-# Notes
+# bestnote
 
-Fast, private notes app. Vanilla HTML/CSS/JS, zero dependencies.
+Notes app with **accounts (sign up / log in), cross-device sync, Settings and Appearance**.
+Node.js, vanilla JS front end, zero dependencies. Data in a JSON file on a Railway Volume.
 
 ## Features
-- Create, edit, pin, color-label, search and delete notes
-- Autosave (or manual save), word counter, JSON backup / restore
-- **Settings**: language (EN / ΕΛ), autosave, delete confirmation, sorting, word count, spellcheck, data tools
-- **Appearance**: light / dark / system theme, accent color (presets + custom), font family, text size, line spacing, density, corner roundness, list or grid layout, animations toggle, live preview
-- Fully responsive (desktop sidebar, mobile bottom tab bar)
-- Shortcuts: `Ctrl/Cmd + K` search, `Alt + N` new note, `Ctrl/Cmd + S` save
+- Sign up, log in, log out, delete account. Passwords hashed with scrypt, sessions in the database (HttpOnly, SameSite=Lax cookie), login/signup rate limiting
+- Notes sync per account across devices (last edit wins). Guest mode works offline-only
+- Pin, color-label, search, autosave, word count, JSON backup/restore
+- Settings: language (EN / ΕΛ), autosave, sorting, spellcheck and more. Synced with your account
+- Appearance: theme, accent color, font, text size, spacing, density, roundness, layout, animations
 
 ## Run locally
 ```bash
-npm start
-# http://localhost:3000
+npm start          # http://localhost:3000, data in ./data/db.json
 ```
 
-## Deploy
-1. Push to GitHub:
-   ```bash
-   git init && git add . && git commit -m "Notes app"
-   git branch -M main
-   git remote add origin https://github.com/<you>/notes-app.git
-   git push -u origin main
-   ```
-2. Railway → **New Project → Deploy from GitHub repo** → pick the repo.
-3. Railway detects Node, runs `node server.js`, health-checks `/healthz`.
-4. Settings → Networking → **Generate Domain**.
+## Deploy on Railway (no database needed)
+1. Railway → your project → the `bestnote` service is already connected to this repo.
+2. Service → **Settings → Volumes → + Add Volume**, mount path `/data`.
+   Railway then sets `RAILWAY_VOLUME_MOUNT_PATH` automatically and the app stores everything there.
+3. Settings → Networking → **Generate Domain**.
 
-## Data
-Notes and settings are stored in the browser (`localStorage`). Use Settings → Export backup to move them between devices.
+Without the Volume, accounts and notes are wiped on every deploy (the app logs a warning).
+One instance only: do not scale to multiple replicas (a Volume attaches to one).
+
+## Environment variables (all optional)
+| Name | Purpose |
+|---|---|
+| `PORT` | Set by Railway |
+| `DATA_DIR` | Override where `db.json` lives |
+
+## Backups
+Download `/data/db.json` from the Volume (Railway shell or volume backups). Users can also export their own notes from Settings.
+
+## API
+`POST /api/signup` · `POST /api/login` · `POST /api/logout` · `GET /api/me` · `PUT /api/settings` ·
+`GET /api/notes` · `PUT|DELETE /api/notes/:id` · `POST /api/sync` · `DELETE /api/account`
