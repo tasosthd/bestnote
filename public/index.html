@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notes</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M10 11h12M10 16h12M10 21h7' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+/* Apply saved theme before first paint: zero flash */
+(function(){try{var s=JSON.parse(localStorage.getItem('notes.settings.v1')||'{}');var t=s.theme||'system';
+if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t;if(s.accent)document.documentElement.style.setProperty('--accent',s.accent);}catch(e){}})();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" data-view="notes" data-pane="list">
+
+  <nav class="nav">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 8h12M6 12h12M6 16h7"/></svg></span><span>Notes</span></div>
+    <button class="nav-btn on" data-nav="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span data-i18n="nav.notes"></span></button>
+    <button class="nav-btn" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="nav.settings"></span></button>
+    <button class="nav-btn" data-nav="appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span data-i18n="nav.appearance"></span></button>
+  </nav>
+
+  <main>
+    <!-- NOTES -->
+    <section class="view" id="view-notes">
+      <aside class="list-pane">
+        <div class="list-head">
+          <input id="search" class="search" type="search" data-i18n-ph="search" autocomplete="off">
+          <button id="newBtn" class="btn primary" data-i18n-title="new" aria-label="New note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div id="list" class="list"></div>
+      </aside>
+      <div class="editor-pane">
+        <div class="ed-empty" id="edEmpty"><p data-i18n="empty"></p></div>
+        <div class="ed" id="ed" hidden>
+          <div class="ed-bar">
+            <button class="icon back" id="backBtn" data-i18n-title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="dots" id="dots"></div>
+            <span class="sp"></span>
+            <span class="status" id="status"></span>
+            <button class="btn" id="saveBtn" hidden data-i18n="save"></button>
+            <button class="icon" id="pinBtn" data-i18n-title="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/></svg></button>
+            <button class="icon danger" id="delBtn" data-i18n-title="delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+          </div>
+          <input id="title" class="ed-title" maxlength="200" autocomplete="off" data-i18n-ph="titlePh">
+          <textarea id="body" class="ed-body" data-i18n-ph="bodyPh"></textarea>
+          <div class="ed-foot" id="foot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="page">
+        <h1 data-i18n="settings.title"></h1>
+        <p class="sub" data-i18n="settings.sub"></p>
+
+        <h2 data-i18n="s.general"></h2>
+        <div class="group">
+          <div class="row"><div><b data-i18n="s.language"></b><small data-i18n="s.language.d"></small></div>
+            <div class="seg" data-s="lang"><button data-v="en">English</button><button data-v="el">Ελληνικά</button></div></div>
+          <div class="row"><div><b data-i18n="s.autosave"></b><small data-i18n="s.autosave.d"></small></div>
+            <label class="sw"><input type="checkbox" data-s="autosave"><i></i></label></div>
+          <div class="row"><div><b data-i18n="s.confirm"></b><small data-i18n="s.confirm.d"></small></div>
+            <label class="sw"><input type="checkbox" data-s="confirmDelete"><i></i></label></div>
+          <div class="row"><div><b data-i18n="s.sort"></b><small data-i18n="s.sort.d"></small></div>
+            <select class="sel" data-s="sort"><option value="updated" data-i18n="sort.updated"></option><option value="created" data-i18n="sort.created"></option><option value="title" data-i18n="sort.title"></option></select></div>
+        </div>
+
+        <h2 data-i18n="s.editor"></h2>
+        <div class="group">
+          <div class="row"><div><b data-i18n="s.words"></b><small data-i18n="s.words.d"></small></div>
+            <label class="sw"><input type="checkbox" data-s="wordCount"><i></i></label></div>
+          <div class="row"><div><b data-i18n="s.spell"></b><small data-i18n="s.spell.d"></small></div>
+            <label class="sw"><input type="checkbox" data-s="spellcheck"><i></i></label></div>
+        </div>
+
+        <h2 data-i18n="s.data"></h2>
+        <div class="group">
+          <div class="row col"><small data-i18n="s.dataD"></small>
+            <div class="btns">
+              <button class="btn" id="exportBtn" data-i18n="export"></button>
+              <button class="btn" id="importBtn" data-i18n="import"></button>
+              <button class="btn danger" id="clearBtn" data-i18n="clear"></button>
+              <input type="file" id="importFile" accept="application/json,.json" hidden>
+            </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPEARANCE -->
+    <section class="view" id="view-appearance">
+      <div class="page">
+        <h1 data-i18n="a.title"></h1>
+        <p class="sub" data-i18n="a.sub"></p>
+
+        <div class="group preview">
+          <div class="row col">
+            <small data-i18n="a.preview"></small>
+            <div class="pv">
+              <h3 data-i18n="preview.title"></h3>
+              <p data-i18n="preview.body"></p>
+              <span class="btn primary" data-i18n="preview.btn"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row"><b data-i18n="a.theme"></b>
+            <div class="seg" data-s="theme"><button data-v="light" data-i18n="theme.light"></button><button data-v="dark" data-i18n="theme.dark"></button><button data-v="system" data-i18n="theme.system"></button></div></div>
+          <div class="row"><b data-i18n="a.accent"></b>
+            <div class="swatches" data-s="accent" id="swatches"></div></div>
+          <div class="row"><b data-i18n="a.accent.custom"></b><input type="color" data-s="accent" aria-label="Custom accent"></div>
+          <div class="row"><b data-i18n="a.font"></b>
+            <select class="sel" data-s="font"><option value="system" data-i18n="font.system"></option><option value="serif" data-i18n="font.serif"></option><option value="mono" data-i18n="font.mono"></option><option value="rounded" data-i18n="font.rounded"></option></select></div>
+          <div class="row"><b data-i18n="a.size"></b>
+            <div class="range"><input type="range" min="14" max="20" step="1" data-s="fontSize"><output data-o="fontSize"></output></div></div>
+          <div class="row"><b data-i18n="a.lh"></b>
+            <div class="range"><input type="range" min="1.3" max="2" step="0.05" data-s="lineHeight"><output data-o="lineHeight"></output></div></div>
+          <div class="row"><b data-i18n="a.radius"></b>
+            <div class="range"><input type="range" min="0" max="24" step="1" data-s="radius"><output data-o="radius"></output></div></div>
+          <div class="row"><b data-i18n="a.density"></b>
+            <div class="seg" data-s="density"><button data-v="comfortable" data-i18n="density.comfortable"></button><button data-v="compact" data-i18n="density.compact"></button></div></div>
+          <div class="row"><b data-i18n="a.layout"></b>
+            <div class="seg" data-s="layout"><button data-v="list" data-i18n="layout.list"></button><button data-v="grid" data-i18n="layout.grid"></button></div></div>
+          <div class="row"><div><b data-i18n="a.anim"></b><small data-i18n="a.anim.d"></small></div>
+            <label class="sw"><input type="checkbox" data-s="animations"><i></i></label></div>
+        </div>
+        <button class="btn" id="resetBtn" data-i18n="a.reset"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
