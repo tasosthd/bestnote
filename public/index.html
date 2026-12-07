@@ -100,6 +100,7 @@
         <h2 data-i18n="s.account"></h2>
         <div class="group">
           <div class="row" id="acctGuest"><small data-i18n="acct.guestD"></small><button class="btn primary" id="acctSignin" data-i18n="acct.signin"></button></div>
+          <div class="row" id="acctPlan" hidden><span><span data-i18n="pay.plan"></span>: <b id="planName"></b></span><button class="btn primary" id="planBtn" type="button"></button></div>
           <div class="row" id="acctSignedIn" hidden><b id="acctWho"></b><div class="btns"><button class="btn" id="acctLogout" data-i18n="acct.logout"></button><button class="btn danger" id="acctDelete" data-i18n="acct.delete"></button></div></div>
         </div>
 
@@ -199,6 +200,13 @@
   <input id="pw2" type="password" autocomplete="new-password" data-i18n-ph="lock.again" hidden>
   <div class="pwerr" id="pwErr"></div>
   <div class="pwrow"><button class="btn" id="pwCancel" type="button" data-i18n="lock.cancel"></button><button class="btn primary" id="pwOk" type="button"></button></div>
+</div></div>
+<div class="pwdlg" id="payDlg" hidden role="dialog" aria-modal="true"><div class="pwcard">
+  <h3 data-i18n="pay.title"></h3>
+  <p class="shhint" id="payWhy"></p>
+  <ul class="paylist"><li data-i18n="pay.f1"></li><li data-i18n="pay.f2"></li><li data-i18n="pay.f3"></li><li data-i18n="pay.f4"></li></ul>
+  <div class="payprice" id="payPrice"></div>
+  <div class="pwrow"><button class="btn" id="payClose" type="button" data-i18n="pay.later"></button><button class="btn primary" id="payGo" type="button" data-i18n="pay.go"></button></div>
 </div></div>
 <div class="pwdlg" id="shDlg" hidden role="dialog" aria-modal="true"><div class="pwcard">
   <h3 data-i18n="sh.title"></h3>
