@@ -3,7 +3,7 @@
 
 const NK = 'notes.v1', SK = 'notes.settings.v1';
 const DEF = {
-  theme: 'system', accent: '#f5b301', font: 'system', fontSize: 16, lineHeight: 1.6,
+  theme: 'system', accent: '#ebb800', font: 'system', fontSize: 16, lineHeight: 1.6,
   radius: 14, density: 'comfortable', layout: 'list', animations: true,
   lang: 'en', folders: '[]', autosave: true, confirmDelete: true, sort: 'updated', wordCount: false, spellcheck: true
 };
@@ -14,8 +14,8 @@ const FONTS = {
   mono: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',
   rounded: 'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif'
 };
-const ACCENTS = ['#f5b301', '#f97316', '#ef4444', '#ec4899', '#8b5cf6', '#10b981', '#0ea5e9', '#3a3a3c'];
-const OLD_ACCENTS = ['#6366f1', '#111827'];   // retired defaults (indigo / navy)
+const ACCENTS = ['#ebb800', '#f97316', '#ef4444', '#ec4899', '#8b5cf6', '#10b981', '#0ea5e9', '#3a3a3c'];
+const OLD_ACCENTS = ['#6366f1', '#111827', '#f5b301'];   // retired defaults (indigo / navy)
 
 const T = {
   en: {
