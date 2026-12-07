@@ -59,7 +59,7 @@ const T = {
     'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
     'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
     'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
-    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
     emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
@@ -108,7 +108,7 @@ const T = {
     'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
     'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
     'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
-    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
     emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
@@ -374,10 +374,25 @@ function sorted() {
 function renderList() {
   const a = sorted(), el = $('#list'), showF = sel === 'all' || sel === 'trash' || !!q.trim();
   if (!a.length) { el.innerHTML = `<div class="none">${esc(q.trim() ? t('noResults') : sel === 'trash' ? t('emptyTrash') : t('emptyList'))}</div>`; return; }
-  el.innerHTML = a.map(n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" draggable="true">
+  const byDate = S.sort !== 'title' && !q.trim() && sel !== 'trash', loc = S.lang === 'el' ? 'el-GR' : 'en-GB';
+  const grp = n => {   // iCloud-style section for a note
+    if (n.pinned) return t('grp.pinned');
+    const d = new Date(S.sort === 'created' ? n.created : n.updated), now = new Date();
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), diff = Math.round((day(now) - day(d)) / 864e5);
+    if (diff <= 0) return t('grp.today'); if (diff === 1) return t('yesterday');
+    if (diff <= 7) return t('grp.week'); if (diff <= 30) return t('grp.month');
+    if (d.getFullYear() === now.getFullYear()) { const m = d.toLocaleDateString(loc, { month: 'long' }); return m.charAt(0).toUpperCase() + m.slice(1); }
+    return String(d.getFullYear());
+  };
+  let last = null;
+  const card = n => `<button class="card${n.id === cur ? ' on' : ''}" data-id="${esc(n.id)}" draggable="true">
     <span class="ct">${n.pinned && !n.deleted ? `<span class="pn">${PIN}</span>` : ''}${esc(n.title || t('untitled'))}</span>
     <span class="cs"><span class="cd">${fmt(n.updated)}</span>${esc(toText(n.body).replace(/\s+/g, ' ').slice(0, 140)) || '&nbsp;'}</span>
-    ${showF ? `<span class="cf">${FOLDER_SVG}${esc(folderName(n.folder))}</span>` : ''}</button>`).join('');
+    ${showF ? `<span class="cf">${FOLDER_SVG}${esc(folderName(n.folder))}</span>` : ''}</button>`;
+  el.innerHTML = a.map(n => {
+    if (!byDate) return card(n);
+    const g = grp(n), h = g !== last ? `<div class="grp">${esc(g)}</div>` : ''; last = g; return h + card(n);
+  }).join('');
 }
 function renderSide() {
   const alive = notes.filter(n => !n.deleted), fl = folders();
