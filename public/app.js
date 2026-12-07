@@ -59,7 +59,7 @@ const T = {
     'folder.all': 'All Notes', 'folder.notes': 'Notes', 'folder.trash': 'Recently Deleted', 'folder.new': 'New Folder', 'folder.toggle': 'Show or hide folders',
     'folder.prompt': 'Folder name:', 'folder.rename': 'Rename', 'folder.delete': 'Delete folder', 'folder.move': 'Move to folder',
     'folder.deleteConfirm': 'Delete this folder? Its notes move to Recently Deleted.',
-    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'sh.item': 'Share link…', 'sh.title': 'Share this note', 'sh.off': 'Not shared', 'sh.view': 'Anyone with the link can view', 'sh.edit': 'Anyone with the link can edit', 'sh.copy': 'Copy link', 'sh.done': 'Done', 'sh.hint': 'Edits by others replace the note, last change wins.', 'lock.item': 'Lock note…', 'lock.now': 'Lock now', 'lock.remove': 'Remove lock', 'lock.locked': 'Locked note', 'lock.set': 'Set a password for this note', 'lock.ok': 'Lock', 'lock.unlock': 'Unlock', 'lock.short': 'At least 4 characters', 'lock.mismatch': 'Passwords do not match', 'lock.wrong': 'Wrong password', 'lock.done': 'Note locked', 'lock.removed': 'Lock removed', 'lock.title': 'This note is locked', 'lock.hint': 'Enter the password to view it. If you forget it, the note cannot be recovered.', 'lock.pwph': 'Password', 'lock.cancel': 'Cancel', 'lock.again': 'Repeat password', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
+    recover: 'Recover', confirmPerm: 'Delete this note forever?', moved: 'Moved', 'pay.title': 'Notes Pro', 'pay.f1': 'Unlimited notes', 'pay.f2': 'Image and file attachments', 'pay.f3': 'Locked notes with a password', 'pay.f4': 'Share by link, view or edit', 'pay.go': 'Upgrade to Pro', 'pay.later': 'Not now', 'pay.why.limit': 'You reached the free limit of {n} notes.', 'pay.why.att': 'Attachments are a Pro feature.', 'pay.why.lock': 'Locked notes are a Pro feature.', 'pay.why.share': 'Sharing by link is a Pro feature.', 'pay.why.gen': 'Unlock everything with Pro.', 'pay.free': 'Free', 'pay.pro': 'Pro', 'pay.upgrade': 'Upgrade', 'pay.manage': 'Manage subscription', 'pay.plan': 'Plan', 'pay.thanks': 'Welcome to Pro!', 'pay.pending': 'Payment received, activating…', 'pay.already': 'You already have Pro', 'sh.item': 'Share link…', 'sh.title': 'Share this note', 'sh.off': 'Not shared', 'sh.view': 'Anyone with the link can view', 'sh.edit': 'Anyone with the link can edit', 'sh.copy': 'Copy link', 'sh.done': 'Done', 'sh.hint': 'Edits by others replace the note, last change wins.', 'lock.item': 'Lock note…', 'lock.now': 'Lock now', 'lock.remove': 'Remove lock', 'lock.locked': 'Locked note', 'lock.set': 'Set a password for this note', 'lock.ok': 'Lock', 'lock.unlock': 'Unlock', 'lock.short': 'At least 4 characters', 'lock.mismatch': 'Passwords do not match', 'lock.wrong': 'Wrong password', 'lock.done': 'Note locked', 'lock.removed': 'Lock removed', 'lock.title': 'This note is locked', 'lock.hint': 'Enter the password to view it. If you forget it, the note cannot be recovered.', 'lock.pwph': 'Password', 'lock.cancel': 'Cancel', 'lock.again': 'Repeat password', 'att.title': 'Attach', 'att.signin': 'Sign in to attach files', 'att.big': 'File too large (max 8 MB)', 'att.up': 'Uploading…', 'grp.pinned': 'Pinned', 'grp.today': 'Today', 'grp.week': 'Previous 7 Days', 'grp.month': 'Previous 30 Days', movedTrash: 'Moved to Recently Deleted', recovered: 'Note recovered',
     emptyTrash: 'Nothing in Recently Deleted. Notes stay here for 30 days.', yesterday: 'Yesterday',
     'fmt.format': 'Format', 'fmt.bold': 'Bold', 'fmt.italic': 'Italic', 'fmt.underline': 'Underline', 'fmt.strike': 'Strikethrough',
     'fmt.bullets': 'Bulleted list', 'fmt.numbers': 'Numbered list', 'fmt.check': 'Checklist',
@@ -108,7 +108,7 @@ const T = {
     'folder.all': 'Όλες οι σημειώσεις', 'folder.notes': 'Σημειώσεις', 'folder.trash': 'Πρόσφατα διαγραμμένα', 'folder.new': 'Νέος φάκελος', 'folder.toggle': 'Εμφάνιση ή απόκρυψη φακέλων',
     'folder.prompt': 'Όνομα φακέλου:', 'folder.rename': 'Μετονομασία', 'folder.delete': 'Διαγραφή φακέλου', 'folder.move': 'Μετακίνηση σε φάκελο',
     'folder.deleteConfirm': 'Διαγραφή φακέλου; Οι σημειώσεις του πάνε στα Πρόσφατα διαγραμμένα.',
-    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'sh.item': 'Σύνδεσμος κοινοποίησης…', 'sh.title': 'Κοινοποίηση σημείωσης', 'sh.off': 'Δεν κοινοποιείται', 'sh.view': 'Όποιος έχει τον σύνδεσμο βλέπει', 'sh.edit': 'Όποιος έχει τον σύνδεσμο επεξεργάζεται', 'sh.copy': 'Αντιγραφή συνδέσμου', 'sh.done': 'Τέλος', 'sh.hint': 'Οι αλλαγές άλλων αντικαθιστούν τη σημείωση, νικά η τελευταία.', 'lock.item': 'Κλείδωμα σημείωσης…', 'lock.now': 'Κλείδωμα τώρα', 'lock.remove': 'Αφαίρεση κλειδώματος', 'lock.locked': 'Κλειδωμένη σημείωση', 'lock.set': 'Όρισε κωδικό για αυτή τη σημείωση', 'lock.ok': 'Κλείδωμα', 'lock.unlock': 'Ξεκλείδωμα', 'lock.short': 'Τουλάχιστον 4 χαρακτήρες', 'lock.mismatch': 'Οι κωδικοί δεν ταιριάζουν', 'lock.wrong': 'Λάθος κωδικός', 'lock.done': 'Η σημείωση κλειδώθηκε', 'lock.removed': 'Το κλείδωμα αφαιρέθηκε', 'lock.title': 'Η σημείωση είναι κλειδωμένη', 'lock.hint': 'Γράψε τον κωδικό για να τη δεις. Αν τον ξεχάσεις, η σημείωση δεν ανακτάται.', 'lock.pwph': 'Κωδικός', 'lock.cancel': 'Ακύρωση', 'lock.again': 'Επανάληψη κωδικού', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
+    recover: 'Επαναφορά', confirmPerm: 'Οριστική διαγραφή της σημείωσης;', moved: 'Μετακινήθηκε', 'pay.title': 'Notes Pro', 'pay.f1': 'Απεριόριστες σημειώσεις', 'pay.f2': 'Συνημμένες εικόνες και αρχεία', 'pay.f3': 'Κλειδωμένες σημειώσεις με κωδικό', 'pay.f4': 'Κοινοποίηση με σύνδεσμο, προβολή ή επεξεργασία', 'pay.go': 'Αναβάθμιση σε Pro', 'pay.later': 'Όχι τώρα', 'pay.why.limit': 'Έφτασες το δωρεάν όριο των {n} σημειώσεων.', 'pay.why.att': 'Τα συνημμένα είναι δυνατότητα Pro.', 'pay.why.lock': 'Οι κλειδωμένες σημειώσεις είναι δυνατότητα Pro.', 'pay.why.share': 'Η κοινοποίηση με σύνδεσμο είναι δυνατότητα Pro.', 'pay.why.gen': 'Ξεκλείδωσε τα πάντα με το Pro.', 'pay.free': 'Δωρεάν', 'pay.pro': 'Pro', 'pay.upgrade': 'Αναβάθμιση', 'pay.manage': 'Διαχείριση συνδρομής', 'pay.plan': 'Πακέτο', 'pay.thanks': 'Καλώς ήρθες στο Pro!', 'pay.pending': 'Η πληρωμή ελήφθη, ενεργοποιείται…', 'pay.already': 'Έχεις ήδη Pro', 'sh.item': 'Σύνδεσμος κοινοποίησης…', 'sh.title': 'Κοινοποίηση σημείωσης', 'sh.off': 'Δεν κοινοποιείται', 'sh.view': 'Όποιος έχει τον σύνδεσμο βλέπει', 'sh.edit': 'Όποιος έχει τον σύνδεσμο επεξεργάζεται', 'sh.copy': 'Αντιγραφή συνδέσμου', 'sh.done': 'Τέλος', 'sh.hint': 'Οι αλλαγές άλλων αντικαθιστούν τη σημείωση, νικά η τελευταία.', 'lock.item': 'Κλείδωμα σημείωσης…', 'lock.now': 'Κλείδωμα τώρα', 'lock.remove': 'Αφαίρεση κλειδώματος', 'lock.locked': 'Κλειδωμένη σημείωση', 'lock.set': 'Όρισε κωδικό για αυτή τη σημείωση', 'lock.ok': 'Κλείδωμα', 'lock.unlock': 'Ξεκλείδωμα', 'lock.short': 'Τουλάχιστον 4 χαρακτήρες', 'lock.mismatch': 'Οι κωδικοί δεν ταιριάζουν', 'lock.wrong': 'Λάθος κωδικός', 'lock.done': 'Η σημείωση κλειδώθηκε', 'lock.removed': 'Το κλείδωμα αφαιρέθηκε', 'lock.title': 'Η σημείωση είναι κλειδωμένη', 'lock.hint': 'Γράψε τον κωδικό για να τη δεις. Αν τον ξεχάσεις, η σημείωση δεν ανακτάται.', 'lock.pwph': 'Κωδικός', 'lock.cancel': 'Ακύρωση', 'lock.again': 'Επανάληψη κωδικού', 'att.title': 'Συνημμένο', 'att.signin': 'Συνδέσου για συνημμένα', 'att.big': 'Πολύ μεγάλο αρχείο (έως 8 MB)', 'att.up': 'Ανέβασμα…', 'grp.pinned': 'Καρφιτσωμένες', 'grp.today': 'Σήμερα', 'grp.week': 'Προηγούμενες 7 ημέρες', 'grp.month': 'Προηγούμενες 30 ημέρες', movedTrash: 'Μετακινήθηκε στα Πρόσφατα διαγραμμένα', recovered: 'Η σημείωση επανήλθε',
     emptyTrash: 'Τίποτα στα Πρόσφατα διαγραμμένα. Οι σημειώσεις μένουν εδώ 30 ημέρες.', yesterday: 'Χθες',
     'fmt.format': 'Μορφοποίηση', 'fmt.bold': 'Έντονα', 'fmt.italic': 'Πλάγια', 'fmt.underline': 'Υπογράμμιση', 'fmt.strike': 'Διαγράμμιση',
     'fmt.bullets': 'Λίστα με κουκκίδες', 'fmt.numbers': 'Αριθμημένη λίστα', 'fmt.check': 'Λίστα ελέγχου',
@@ -299,6 +299,7 @@ async function shrink(file) {   // photos are downscaled to 1600px WebP before u
 }
 async function attachFiles(files) {
   if (!user) return toast(t('att.signin'));
+  if (user.plan === 'free') return paywall('att');
   const sl = getSelection(); let rg = sl.rangeCount && ed.contains(sl.anchorNode) ? sl.getRangeAt(0).cloneRange() : null;
   for (const f0 of files) {
     if (f0.size > 30e6) { toast(t('att.big')); continue; }
@@ -306,6 +307,7 @@ async function attachFiles(files) {
     if (f.size > 8 * 1024 * 1024) { toast(t('att.big')); continue; }
     toast(t('att.up'));
     let r; try { r = await fetch('/api/files', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(f.name || 'file') }, body: f }); } catch { r = null; }
+    if (r && r.status === 402) return paywall('att');
     if (!r || !r.ok) { toast(r && r.status === 413 ? t('att.big') : t('err.generic')); continue; }
     const j = await r.json();
     ed.focus(); if (rg) { sl.removeAllRanges(); sl.addRange(rg); }
@@ -315,7 +317,10 @@ async function attachFiles(files) {
   }
   edit();
 }
-function pickFiles() { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.onchange = () => i.files.length && attachFiles([...i.files]); i.click(); }
+function pickFiles() {
+  if (!user) return toast(t('att.signin'));
+  if (user.plan === 'free') return paywall('att');
+  const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.onchange = () => i.files.length && attachFiles([...i.files]); i.click(); }
 function insertTable() {
   ed.focus();
   const c = '<td><br></td>';
@@ -569,6 +574,7 @@ function askPassword({ title, confirm: conf, ok }) {
 }
 async function lockNote() {
   const n = get(); if (!n || n.deleted || isLocked(n)) return;
+  if (user && user.plan === 'free') return paywall('lock');
   if (dirty) commit();
   const pw = await askPassword({ title: t('lock.set'), confirm: true }); if (!pw) return;
   const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(pw, salt), U = { pw, key, salt, html: serialize() };
@@ -578,9 +584,10 @@ async function lockNote() {
 async function shareDialog() {
   const n = get(); if (!n || n.deleted || isLocked(n)) return;
   if (!user) return toast(t('att.signin'));
+  if (user.plan === 'free') return paywall('share');
   if (dirty) commit();
   const d = $('#shDlg'), link = $('#shLink'); let cur_ = null;
-  try { cur_ = ((await api('GET', '/api/shares')).shares || []).find(s => s.noteId === n.id) || null; } catch { return toast(t('err.generic')); }
+  try { cur_ = ((await api('GET', '/api/shares')).shares || []).find(s => s.noteId === n.id) || null; } catch (e) { return e.status === 402 ? paywall('share') : toast(t('err.generic')); }
   const paint = () => {
     d.querySelectorAll('[data-sm]').forEach(b => b.classList.toggle('on', (cur_ ? cur_.mode : 'off') === b.dataset.sm));
     link.value = cur_ ? location.origin + '/s/' + cur_.token : ''; $('#shRow').hidden = !cur_;
@@ -634,6 +641,7 @@ function closeEditor() {
   cur = null; $('#ed').hidden = true; $('#edEmpty').hidden = false; $('#app').dataset.pane = 'list'; renderList();
 }
 function create() {
+  if (user && user.plan === 'free' && notes.filter(n => !n.deleted).length >= (user.freeNotes || 100)) return paywall('limit');
   if (dirty) commit();
   if (sel === 'trash') pickSel('all');
   const n = { id: uid(), title: '', body: '', color: 0, pinned: false, folder: sel.length > 2 && sel.startsWith('f:') ? sel.slice(2) : '', deleted: 0, created: Date.now(), updated: Date.now() };
@@ -841,9 +849,37 @@ const errMsg = e => { const k = 'err.' + e.code; return t(k) !== k ? t(k) : t('e
 const wire = n => ({ id: n.id, title: n.title, body: n.body, color: n.color || 0, pinned: !!n.pinned, folder: n.folder || '', deleted: n.deleted || 0, created: n.created, updated: n.updated });
 const lostSession = () => { user = null; paintAccount(); showAuth('login'); };
 
+/* ---------- Pro plan (Stripe) ---------- */
+function paywall(why) {
+  const d = $('#payDlg'); if (!user) return toast(t('att.signin'));
+  $('#payWhy').textContent = t('pay.why.' + why).replace('{n}', user.freeNotes || 100);
+  $('#payPrice').textContent = user.price || '';
+  d.hidden = false; $('#payGo').disabled = !user.billing;
+  $('#payGo').onclick = upgrade; $('#payClose').onclick = () => { d.hidden = true; }; d.onkeydown = e => { if (e.key === 'Escape') d.hidden = true; };
+  $('#payGo').focus();
+}
+async function upgrade() {
+  try { const r = await api('POST', '/api/billing/checkout'); if (r.url) location.href = r.url; }
+  catch (e) { toast(e.code === 'already_pro' ? t('pay.already') : t('err.generic')); }
+}
+async function manageBilling() { try { const r = await api('POST', '/api/billing/portal'); if (r.url) location.href = r.url; } catch { toast(t('err.generic')); } }
+async function refreshMe(tries) {   // after Stripe returns, the webhook can lag a few seconds
+  for (let i = 0; i < (tries || 1); i++) {
+    try { const r = await api('GET', '/api/me'); user = r.user; paintAccount(); if (user.plan === 'pro') return true; } catch {}
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  return false;
+}
 function paintAccount() {
   $('#acctSignedIn').hidden = !user; $('#acctGuest').hidden = !!user;
   if (user) $('#acctWho').textContent = t('acct.signedInAs').replace('{email}', user.email);
+  const pr = $('#acctPlan'); pr.hidden = !user || !user.billing;
+  if (user && user.billing) {
+    $('#planName').textContent = user.plan === 'pro' ? t('pay.pro') : t('pay.free');
+    $('#planBtn').textContent = user.plan === 'pro' ? t('pay.manage') : t('pay.upgrade');
+    $('#planBtn').hidden = user.plan === 'pro' && !user.canManage;
+    $('#planBtn').onclick = () => user.plan === 'pro' ? manageBilling() : paywall('gen');
+  }
 }
 
 async function syncNow() {
@@ -924,7 +960,8 @@ async function deleteAccount() {
   wipeLocal(); location.reload();
 }
 async function boot() {
-  try { const r = await api('GET', '/api/me'); await onLogin(r.user, true); }
+  try { const r = await api('GET', '/api/me'); await onLogin(r.user, true);
+    if (/[?&]upgraded=1/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); refreshMe(6).then(ok => toast(t(ok ? 'pay.thanks' : 'pay.pending'))); } }
   catch (e) { if (e.status === 401 && !localStorage.getItem(LS_GUEST)) showAuth('login'); }
 }
 

@@ -102,7 +102,24 @@ async function auth(req) {
   const user = await store.userById(s.userId);
   return user ? { user, hash } : null;
 }
-const pub = u => ({ id: u.id, email: u.email, name: u.name, settings: u.settings || {} });
+/* ---- billing (Stripe). Dormant until STRIPE_SECRET_KEY is set: then everyone keeps every feature. ---- */
+const BILLING = !!process.env.STRIPE_SECRET_KEY, FREE_NOTES = 100;
+const PRO_EMAILS = new Set(String(process.env.PRO_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
+const STRIPE = process.env.STRIPE_API_BASE || 'https://api.stripe.com';
+const isPro = u => !BILLING || PRO_EMAILS.has(String(u.email).toLowerCase()) || u.plan === 'pro';
+const pub = u => ({ id: u.id, email: u.email, name: u.name, settings: u.settings || {}, plan: isPro(u) ? 'pro' : 'free', billing: BILLING, canManage: !!u.stripeCustomer, price: process.env.PRICE_LABEL || '€3 / month', freeNotes: FREE_NOTES });
+async function stripe(pathname, params) {
+  const r = await fetch(STRIPE + pathname, { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error('stripe'), { status: 502, detail: j.error && j.error.message }); return j;
+}
+function verifyStripe(raw, header) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET; if (!secret || !header) return false;
+  const parts = Object.fromEntries(String(header).split(',').map(p => p.split('=')));
+  const t = +parts.t; if (!t || Math.abs(Date.now() / 1000 - t) > 300) return false;
+  const want = require('crypto').createHmac('sha256', secret).update(t + '.' + raw).digest('hex'), got = String(parts.v1 || '');
+  return got.length === want.length && require('crypto').timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+const appUrl = req => process.env.APP_URL || ((req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')) + '://' + req.headers.host);
 
 function normEmail(e) {
   if (typeof e !== 'string') return null;
@@ -179,6 +196,20 @@ async function handleApi(req, res, pathname) {
     return send(req, res, 200, { ok: true }, { 'Set-Cookie': cookieHeader(req, '', 0) });
   }
 
+  if (pathname === '/api/stripe/webhook' && m === 'POST') {
+    const raw = (await readRaw(req, 1024 * 1024)).toString('utf8');
+    if (!verifyStripe(raw, req.headers['stripe-signature'])) return send(req, res, 400, { error: 'bad_signature' });
+    let ev; try { ev = JSON.parse(raw); } catch { return send(req, res, 400, { error: 'invalid' }); }
+    const o = (ev.data && ev.data.object) || {};
+    if (ev.type === 'checkout.session.completed' && o.client_reference_id && o.mode === 'subscription') {
+      await store.setBilling(o.client_reference_id, { plan: 'pro', stripeCustomer: o.customer || null, stripeSub: o.subscription || null });
+    } else if ((ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') && o.customer) {
+      const u = await store.userByCustomer(o.customer);
+      if (u) await store.setBilling(u.id, { plan: ev.type.endsWith('deleted') || !['active', 'trialing', 'past_due'].includes(o.status) ? 'free' : 'pro', stripeSub: o.id || u.stripeSub });
+    }
+    return send(req, res, 200, { received: true });
+  }
+
   const pm = pathname.match(/^\/api\/public\/([A-Za-z0-9_-]{20,40})(?:\/files\/([A-Za-z0-9]{8,40}))?$/);
   if (pm) {   // public link access: no account needed
     const sh = await store.shareByToken(pm[1]), n = sh && await store.sharedNote(sh);
@@ -200,12 +231,26 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/me' && m === 'GET') return send(req, res, 200, { user: pub(a.user) });
 
+  if (pathname === '/api/billing/checkout' && m === 'POST') {
+    if (!BILLING || !process.env.STRIPE_PRICE_ID) return send(req, res, 503, { error: 'billing_off' });
+    if (isPro(a.user)) return send(req, res, 409, { error: 'already_pro' });
+    const p = { mode: 'subscription', 'line_items[0][price]': process.env.STRIPE_PRICE_ID, 'line_items[0][quantity]': '1', client_reference_id: uid, allow_promotion_codes: 'true',
+      success_url: appUrl(req) + '/?upgraded=1', cancel_url: appUrl(req) + '/' };
+    if (a.user.stripeCustomer) p.customer = a.user.stripeCustomer; else p.customer_email = a.user.email;
+    const ss = await stripe('/v1/checkout/sessions', p); return send(req, res, 200, { url: ss.url });
+  }
+  if (pathname === '/api/billing/portal' && m === 'POST') {
+    if (!BILLING || !a.user.stripeCustomer) return send(req, res, 400, { error: 'no_customer' });
+    const ss = await stripe('/v1/billing_portal/sessions', { customer: a.user.stripeCustomer, return_url: appUrl(req) + '/' }); return send(req, res, 200, { url: ss.url });
+  }
+
   if (pathname === '/api/settings' && m === 'PUT') {
     const s = cleanSettings(await readBody(req)); if (!s) return send(req, res, 400, { error: 'invalid' });
     await store.setSettings(uid, s); return send(req, res, 200, { ok: true });
   }
 
   if (pathname === '/api/files' && m === 'POST') {
+    if (!isPro(a.user)) return send(req, res, 402, { error: 'pro_required' });
     const dir = path.join(FILES, uid); fs.mkdirSync(dir, { recursive: true });
     const buf = await readRaw(req, MAX_FILE);
     if (!buf.length) return send(req, res, 400, { error: 'invalid' });
@@ -225,6 +270,7 @@ async function handleApi(req, res, pathname) {
   if (sm && (m === 'PUT' || m === 'DELETE')) {
     const id = decodeURIComponent(sm[1]); if (!ID_RE.test(id)) return send(req, res, 400, { error: 'invalid' });
     if (m === 'DELETE') { await store.delShare(uid, id); return send(req, res, 200, { ok: true }); }
+    if (!isPro(a.user)) return send(req, res, 402, { error: 'pro_required' });
     const b = await readBody(req), mode = b.mode === 'edit' ? 'edit' : 'view';
     const n = (await store.listNotes(uid)).find(x => x.id === id);
     if (!n || n.deleted) return send(req, res, 404, { error: 'not_found' });
@@ -242,6 +288,7 @@ async function handleApi(req, res, pathname) {
     const del = rawDel.filter(x => typeof x === 'string' && ID_RE.test(x));
     const delSet = new Set(del);
     const list = rawNotes.map(cleanNote).filter(n => n && !delSet.has(n.id));
+    if (!isPro(a.user)) { const have = new Set((await store.listNotes(uid)).map(x => x.id)); if (have.size + list.filter(n => !have.has(n.id)).length > FREE_NOTES) return send(req, res, 402, { error: 'limit' }); }
     await store.applySync(uid, list, del);
     return send(req, res, 200, { notes: await store.listNotes(uid) });
   }
@@ -252,6 +299,7 @@ async function handleApi(req, res, pathname) {
     if (m === 'DELETE') { await store.deleteNote(uid, id); return send(req, res, 200, { ok: true }); }
     const n = cleanNote({ ...(await readBody(req)), id }); if (!n) return send(req, res, 400, { error: 'invalid' });
     if ((await store.countNotes(uid)) >= MAX_NOTES) return send(req, res, 413, { error: 'too_large' });
+    if (!isPro(a.user) && (await store.countNotes(uid)) >= FREE_NOTES && !(await store.listNotes(uid)).some(x => x.id === id)) return send(req, res, 402, { error: 'limit' });
     await store.upsertNote(uid, n); return send(req, res, 200, { ok: true });
   }
 

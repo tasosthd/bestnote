@@ -36,3 +36,25 @@ Download `/data/db.json` from the Volume (Railway shell or volume backups). User
 ## API
 `POST /api/signup` · `POST /api/login` · `POST /api/logout` · `GET /api/me` · `PUT /api/settings` ·
 `GET /api/notes` · `PUT|DELETE /api/notes/:id` · `POST /api/sync` · `DELETE /api/account`
+
+## Pro plan (Stripe, optional)
+
+Billing is **off** until `STRIPE_SECRET_KEY` is set, and while it is off every user has every feature.
+
+When on, free accounts get 100 notes and no attachments, locked notes or sharing; Pro gets everything.
+
+Railway variables:
+
+| Variable | What |
+|---|---|
+| `STRIPE_SECRET_KEY` | `sk_live_...` (or `sk_test_...`) |
+| `STRIPE_PRICE_ID` | the recurring Price (`price_...`) for Pro |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the webhook endpoint |
+| `PRICE_LABEL` | optional text shown in the paywall, default `€3 / month` |
+| `PRO_EMAILS` | optional, comma-separated emails that always get Pro (you, friends) |
+| `APP_URL` | optional, e.g. `https://bestnote-production.up.railway.app` |
+
+Stripe dashboard: create a Product with a €3/month recurring Price, add a webhook endpoint
+`https://YOUR-DOMAIN/api/stripe/webhook` for `checkout.session.completed`,
+`customer.subscription.updated` and `customer.subscription.deleted`, and turn on the Customer Portal
+(Settings > Billing > Customer portal) so people can cancel themselves.
