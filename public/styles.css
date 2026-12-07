@@ -316,3 +316,26 @@ input[type=color]{width:2.4rem;height:1.9rem;border:1px solid var(--border);padd
 body.resizing{cursor:col-resize;user-select:none}
 body.resizing .app{transition:none}
 @media (max-width:820px){.sidergrip{display:none}}
+
+/* ===== iCloud Notes dark palette, sampled pixel-for-pixel ===== */
+.card.on .ct,.card.on .cd,.card.on .cs,.card.on .cf,.card.on .cf svg{color:#fff;opacity:1}
+[data-theme=dark]{--text:#fbfbfb;--muted:#b2b2b2;--border:#000}
+[data-theme=dark] .side{background:#202023;border-right-color:#000}
+[data-theme=dark] .list-pane{background:#1c1c1e;border-right-color:#000}
+[data-theme=dark] .editor-pane{background:#1c1c1e}
+[data-theme=dark] .ed-bar{border-bottom-color:#000}
+[data-theme=dark] .ed-foot{border-top-color:#000}
+[data-theme=dark] .frow.on{background:#3f3f44;color:#fbfbfb}
+[data-theme=dark] .frow:hover:not(.on){background:#2c2c30}
+[data-theme=dark] .frow svg{color:var(--accent)}
+[data-theme=dark] .search{background-color:#343436;color:#bababa}
+[data-theme=dark] .search::placeholder{color:#bababa;opacity:1}
+[data-theme=dark] .ct,[data-theme=dark] .cd{color:#fbfbfb}
+[data-theme=dark] .cs,[data-theme=dark] .cf{color:#b2b2b2}
+[data-theme=dark] .ed-title,[data-theme=dark] .ed-body{color:#dcdcdc}
+[data-theme=dark] .ed-title::placeholder{color:#6e6e73}
+[data-theme=dark] .ed-bar .icon,[data-theme=dark] .ed-bar .fb{color:var(--accent)}
+[data-theme=dark] .ed-bar .icon:hover,[data-theme=dark] .ed-bar .fb:hover{background:#2c2c30;color:var(--accent)}
+[data-theme=dark] .side-foot .newf{color:var(--accent)}
+[data-theme=dark] .card.on .ct,[data-theme=dark] .card.on .cd,[data-theme=dark] .card.on .cs,[data-theme=dark] .card.on .cf,[data-theme=dark] .card.on .cf svg{color:#fff}
+[data-theme=dark] .card:not(.on)::after{background:#000;opacity:.55}
