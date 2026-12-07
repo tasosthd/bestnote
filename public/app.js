@@ -409,7 +409,31 @@ function setSide(open) {
   $('#app').dataset.side = open ? 'open' : 'closed';
   if (innerWidth > 820) { try { localStorage.setItem('notes.side', open ? '1' : '0'); } catch {} }
 }
-function initSide() { let st = null; try { st = localStorage.getItem('notes.side'); } catch {} setSide(innerWidth > 820 ? st !== '0' : false); }
+function setSideW(px, save) {
+  const w = Math.max(200, Math.min(480, Math.round(px)));
+  $('#app').style.setProperty('--sidew', w + 'px');
+  if (save) { try { localStorage.setItem('notes.sidew', String(w)); } catch {} }
+  return w;
+}
+function initSideResize() {
+  let w = 0; try { w = +localStorage.getItem('notes.sidew') || 0; } catch {}
+  if (w) setSideW(w);
+  const g = $('#sideGrip'), app = $('#app');
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('resizing');
+    const left = app.getBoundingClientRect().left;
+    const move = ev => setSideW(ev.clientX - left, false);
+    const up = ev => { g.classList.remove('drag'); document.body.classList.remove('resizing'); setSideW(ev.clientX - left, true);
+      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+  g.addEventListener('dblclick', () => { $('#app').style.removeProperty('--sidew'); try { localStorage.removeItem('notes.sidew'); } catch {} });
+  g.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    setSideW($('#side').getBoundingClientRect().width + (e.key === 'ArrowRight' ? 16 : -16), true);
+  });
+}
+function initSide() { initSideResize(); let st = null; try { st = localStorage.getItem('notes.side'); } catch {} setSide(innerWidth > 820 ? st !== '0' : false); }
 function purgeOld() {   // Recently Deleted keeps notes for 30 days
   const c = Date.now() - 30 * 864e5, old = notes.filter(n => n.deleted && n.deleted < c).map(n => n.id);
   if (!old.length) return;
